@@ -5,7 +5,7 @@ export const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 4;
 
 /** Rooms with another version of the game can't be entered: they would drift apart. Raise it with every change to src/sim. */
-export const VERSION = 1;
+export const VERSION = 2;
 
 /** The host sends this many ticks at once, 30 times a second. */
 export const TICKS_PER_MESSAGE = 2;

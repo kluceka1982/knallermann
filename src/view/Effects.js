@@ -222,6 +222,7 @@ export class Effects
     }
 
     on_ghost ({ x }) { this.sound('ghost', x); }
+    on_vanish ({ x, y }) { this.smoke.explode(6, px(x), py(y)); }
 
     on_boo ({ x, y, player })
     {

@@ -25,7 +25,7 @@ Both use public STUN servers, so that a browser learns its own address. A direct
 ## What makes it different
 
 - **Chain blasts:** a bomb that sets off another makes the blast bigger. Four in one chain trigger the giant KNALLERMANN.
-- **Ghost revenge:** knocked out players come back as ghosts, scare the others and shove bombs. Catch whoever got you and you live again.
+- **Ghost revenge:** knocked out players come back as ghosts, scare the others and shove bombs. Catch whoever got you within 8 seconds and you live again.
 - **Changing arena:** ice, conveyor belts, blackouts and shifting gravity.
 - **A bomb for each wolf:** Boing's bounces, Fang's hunts, Gloop's sticks and Rollo's rolls.
 

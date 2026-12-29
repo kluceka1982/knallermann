@@ -10,6 +10,7 @@ import { LobbyScene } from './scenes/LobbyScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
 import { NewsScene } from './scenes/NewsScene.js';
 import { OnlineScene } from './scenes/OnlineScene.js';
+import { PadTestScene } from './scenes/PadTestScene.js';
 import { ScoresScene } from './scenes/ScoresScene.js';
 import { SettingsScene } from './scenes/SettingsScene.js';
 import { SetupScene } from './scenes/SetupScene.js';
@@ -34,7 +35,7 @@ const game = new Phaser.Game({
     },
     scene: [
         BootScene, IntroScene, MenuScene, SetupScene, LobbyScene, MatchScene,
-        EntrantsScene, TournamentScene, CeremonyScene, ScoresScene, SettingsScene, OnlineScene, NewsScene
+        EntrantsScene, TournamentScene, CeremonyScene, ScoresScene, SettingsScene, OnlineScene, NewsScene, PadTestScene
     ]
 });
 

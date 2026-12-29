@@ -1,7 +1,7 @@
 /** Players: walking, power-ups, curses, getting hit, and coming back as ghosts. */
 import {
     ACTION, BOMB_KIND, BOMB_SPEED, CELL, COLS, CURSES, CURSE_TICKS, DIR, DIRS, FREEZE_TICKS, GHOST, MAGNET_REACH, MAX,
-    PHASE_TICKS, POWERUPS, ROWS, SPECIAL, SPEED_BASE, SPEED_STEP, STAR_TICKS, inputAction, inputDir, inputSpecial
+    PHASE_TICKS, POWERUPS, ROWS, SPECIAL, SPEED_BASE, SPEED_STEP, STAR_TICKS, TICKS, inputAction, inputDir, inputSpecial
 } from './constants.js';
 import { kickBomb, placeBomb, stickBomb, useSpecial } from './bombs.js';
 import { beltAt, bombAt, cellAt, cellOf, flood, hasFeature, isResting, powerupAt, warpExit } from './grid.js';
@@ -310,7 +310,7 @@ function becomeGhost (state, player)
     }
 
     player.stateTicks = 0;
-    player.state = state.options.ghosts ? 'ghost' : 'gone';
+    player.state = state.options.ghosts && !player.revived ? 'ghost' : 'gone';
     player.cooldown = 30;
 
     if (player.state === 'ghost')
@@ -319,9 +319,12 @@ function becomeGhost (state, player)
     }
 }
 
+/** The whole seconds a ghost has left. */
+export const hauntSeconds = (ghost) => Math.ceil((GHOST.time - ghost.stateTicks) / TICKS);
+
 /** True while this ghost can still win its life back. */
 export const canRevive = (state, ghost) =>
-    ghost.state === 'ghost' && !ghost.revived && ghost.killer >= 0 && !state.suddenDeath && !state.ending &&
+    ghost.state === 'ghost' && ghost.killer >= 0 && !state.suddenDeath && !state.ending &&
     state.players[ghost.killer].state === 'alive';
 
 function stepGhost (state, ghost, dir, pressed)
@@ -346,7 +349,16 @@ function stepGhost (state, ghost, dir, pressed)
         if (!killer.invulnerable && Math.abs(killer.x - ghost.x) < GHOST.reach && Math.abs(killer.y - ghost.y) < GHOST.reach)
         {
             revive(state, ghost, killer);
+
+            return;
         }
+    }
+
+    if (ghost.stateTicks >= GHOST.time)
+    {
+        ghost.state = 'gone';
+        ghost.stateTicks = 0;
+        emit(state, 'vanish', { x: ghost.x, y: ghost.y, player: ghost.id });
     }
 }
 

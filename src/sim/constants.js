@@ -68,7 +68,9 @@ export const SOFT_CHANCE = 0.74;
 export const CURSES = [ 'slow', 'reverse', 'nobomb', 'autobomb' ];
 export const CURSE_TICKS = 10 * TICKS;
 
+/** `time` is how long a ghost may haunt, once per round. After that the player is out. */
 export const GHOST = {
+    time: 8 * TICKS,
     delay: 100, speed: 3.3 / TICKS, grace: 90, reach: 0.6,
     booRadius: 1.7, booCooldown: 5 * TICKS, scareTicks: 80, pushCooldown: 45, stunTicks: 60
 };

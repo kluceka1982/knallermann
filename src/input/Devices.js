@@ -35,7 +35,9 @@ export class Devices extends Phaser.Plugins.BasePlugin
         this.typed = [];                //  raw keyboard events of this frame, for typing names
         this.typedQueue = [];
         this.order = new Map();         //  'device:action' -> when it went down, so the latest direction wins
-        this.pads = [];
+        this.pads = [];                 //  what each seat's gamepad does right now, or null
+        this.slots = [ -1, -1, -1, -1 ];    //  the browser's number of the pad on each seat
+        this.lastPads = [];             //  which kind of pad sat there last
         this.listener = null;
         this.clock = 0;
 
@@ -140,7 +142,7 @@ export class Devices extends Phaser.Plugins.BasePlugin
     {
         if (settings.rumble && device?.startsWith('pad'))
         {
-            const pad = navigator.getGamepads()[Number(device.slice(3))];
+            const pad = navigator.getGamepads()[this.slots[Number(device.slice(3))]];
 
             pad?.vibrationActuator?.playEffect?.('dual-rumble', {
                 duration, strongMagnitude: strength, weakMagnitude: strength
@@ -215,6 +217,7 @@ export class Devices extends Phaser.Plugins.BasePlugin
     {
         this.codes.clear();
         this.order.clear();
+        this.pads.forEach((pad) => pad?.actions.clear());    //  what is still held counts as pressed again
     }
 
     //  ---- Both ----
@@ -266,17 +269,28 @@ export class Devices extends Phaser.Plugins.BasePlugin
 
     //  ---- Gamepads ----
 
+    /**
+     * Browsers number their pads as they like, and Chrome has eight slots for them. So a pad
+     * takes the next free seat, pad0 to pad3, with its first button press or push of the stick.
+     */
     pollPads ()
     {
-        const raw = navigator.getGamepads?.() ?? [];
+        const raw = [ ...navigator.getGamepads?.() ?? [] ].filter((pad) => pad && pad.connected !== false);
+
+        for (const pad of raw)
+        {
+            if (!this.slots.includes(pad.index) && this.isActive(pad)) { this.seatPad(pad); }
+        }
 
         for (let i = 0; i < 4; i++)
         {
-            const pad = raw[i]?.connected ? raw[i] : null;
+            const pad = raw.find(({ index }) => index === this.slots[i]);
             const before = this.pads[i];
 
             if (!pad)
             {
+                this.slots[i] = -1;
+
                 if (before)
                 {
                     this.pads[i] = null;
@@ -288,9 +302,26 @@ export class Devices extends Phaser.Plugins.BasePlugin
 
             const buttons = pad.buttons.map((button) => button.pressed || button.value > 0.5);
 
-            this.pads[i] = { buttons, actions: this.padActions(pad, buttons) };
+            this.pads[i] = { id: pad.id, standard: pad.mapping === 'standard', axes: [ ...pad.axes ], buttons, actions: this.padActions(pad, buttons) };
             this.comparePad(i, before ?? { buttons: [], actions: new Set() }, this.pads[i]);
         }
+    }
+
+    isActive (pad)
+    {
+        return pad.buttons.some((button) => button.pressed) || pad.axes.slice(0, 2).some((axis) => Math.abs(axis) > STICK && Math.abs(axis) <= 1);
+    }
+
+    /** A pad which was gone for a moment gets its old seat back, if that is still free. */
+    seatPad ({ index, id })
+    {
+        const free = [ 0, 1, 2, 3 ].filter((i) => this.slots[i] < 0);
+        const seat = free.find((i) => this.lastPads[i] === id) ?? free[0];
+
+        if (seat === undefined) { return; }
+
+        this.slots[seat] = index;
+        this.lastPads[seat] = id;
     }
 
     padActions (pad, buttons)
@@ -310,6 +341,19 @@ export class Devices extends Phaser.Plugins.BasePlugin
         if (Math.max(Math.abs(x), Math.abs(y)) > STICK)
         {
             actions.add(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'));
+        }
+
+        //  Pads the browser doesn't know often report their D-pad as one axis: up is -1, then clockwise
+        const hat = pad.mapping === 'standard' ? undefined : pad.axes[9];
+
+        if (hat !== undefined && hat >= -1 && hat <= 1.01)
+        {
+            const turn = Math.round((hat + 1) * 3.5);
+
+            if (turn === 7 || turn <= 1) { actions.add('up'); }
+            if (turn >= 1 && turn <= 3) { actions.add('right'); }
+            if (turn >= 3 && turn <= 5) { actions.add('down'); }
+            if (turn >= 5 && turn <= 7) { actions.add('left'); }
         }
 
         return actions;

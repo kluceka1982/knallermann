@@ -175,6 +175,28 @@ test('a ghost which catches its killer lives again, once', () =>
     assert.ok(killer.stun > 0);
 });
 
+test('a ghost haunts for a short time only, and once per round', () =>
+{
+    const state = emptyArena({ ghosts: true }, humans(3));
+    const [ , victim ] = state.players;
+
+    Object.assign(victim, { x: 2, y: 1 });
+    run(state, 1, tap());
+    Object.assign(state.players[0], { x: 15, y: 11 });
+    Object.assign(state.players[2], { x: 15, y: 1 });
+    run(state, FUSE + GHOST.delay + 10);
+    assert.equal(victim.state, 'ghost');
+
+    const events = run(state, GHOST.time);
+
+    assert.equal(victim.state, 'gone');
+    assert.equal(events.filter((e) => e.type === 'vanish').length, 1);
+
+    Object.assign(victim, { state: 'dead', stateTicks: 0, revived: true });
+    run(state, GHOST.delay + 1);
+    assert.equal(victim.state, 'gone');
+});
+
 test('character bombs do their tricks', () =>
 {
     const bombFrom = (character, setup = () => {}) =>

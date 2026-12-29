@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Ghosts haunt for 8 seconds, once per round, and fade while the time runs out
+- Controllers are found on all eight slots of Chrome instead of the first four
+- Controller test under Settings, Controls: Gamepads
+- Online rooms need the same version, so everybody has to reload the page once
+
 ## 0.4.0
 
 - New, bigger award ceremony with five new sounds

@@ -2,6 +2,7 @@
 import { ICON, powerupFrame } from '../config/assets.js';
 import { POWERUPS, TICKS } from '../sim/constants.js';
 import { LEVELS } from '../sim/levels.js';
+import { canRevive, hauntSeconds } from '../sim/players.js';
 import { ARENA_W, ARENA_X, DEPTH } from './layout.js';
 import { COLOR, PLAYER_COLORS, WIDTH, addPanel, addText } from './screen.js';
 
@@ -101,7 +102,7 @@ export class Hud
         {
             case 'dead':
             case 'gone': return 'OUT';
-            case 'ghost': return !player.revived && player.killer >= 0 ? 'CATCH KILLER' : 'HAUNTING';
+            case 'ghost': return `${canRevive(this.series.match, player) ? 'GET KILLER' : 'HAUNTING'} ${hauntSeconds(player)}`;
             default: return player.star ? 'STAR POWER' : player.curse ? 'CURSED' : '';
         }
     }

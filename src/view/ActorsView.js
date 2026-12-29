@@ -1,7 +1,7 @@
 /** Draws everything that moves or burns: players, ghosts, bombs, flames and power-ups. */
 import Phaser from 'phaser';
 import { PLAYER_KEYS } from '../config/assets.js';
-import { DIR, FUSE } from '../sim/constants.js';
+import { DIR, FUSE, GHOST } from '../sim/constants.js';
 import { canRevive } from '../sim/players.js';
 import { angleOf } from './ArenaView.js';
 import { DEPTH, px, py } from './layout.js';
@@ -216,7 +216,11 @@ export class ActorsView
             sprite.play(key);
         }
 
-        sprite.setDepth(DEPTH.GHOST).setAlpha(match.ending ? 0.35 : 0.75);
+        //  Fades while its time runs out, and flickers in the last two seconds
+        const left = 1 - ghost.stateTicks / GHOST.time;
+        const flicker = GHOST.time - ghost.stateTicks < 120 && Math.floor(this.time / 90) % 2 ? 0.4 : 1;
+
+        sprite.setDepth(DEPTH.GHOST).setAlpha(match.ending ? 0.35 : (0.35 + 0.65 * left) * flicker);
 
         //  A line of dots leads the ghost to its killer
         if (canRevive(match, ghost))

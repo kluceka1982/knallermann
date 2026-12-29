@@ -6,6 +6,17 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.5.0',
+        date: '2026-12-29',
+        title: 'SHORT HAUNT',
+        lines: [
+            'GHOSTS GET EIGHT SECONDS NOW. THEN THE LIGHT GOES OUT.',
+            'ONE HAUNTING PER ROUND. THE DEAD NEED THEIR SLEEP.',
+            'THE DEN SNIFFS OUT CONTROLLERS IT USED TO MISS.',
+            'SETTINGS, GAMEPADS: TEST YOUR PAWS ON EVERY BUTTON.'
+        ]
+    },
+    {
         version: '0.4.0',
         date: '2026-12-29',
         title: 'THE BIG SHOW',

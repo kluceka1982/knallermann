@@ -65,6 +65,7 @@ export class SettingsScene extends Phaser.Scene
                 value: () => (device === 'pad' ? this.devices.padButtonName(bindings[action]) : this.devices.keyName(bindings[action])),
                 select: () => this.ask(action)
             })),
+            ...(device === 'pad' ? [ { label: 'TEST THE CONTROLLERS', select: () => goTo(this, 'PadTest') } ] : []),
             { label: 'RESET ALL CONTROLS', select: () => { resetControls(); this.showDevice(device); } },
             { label: 'DONE', select: () => this.goBack() }
         ], index);
