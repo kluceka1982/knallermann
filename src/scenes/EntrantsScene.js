@@ -8,6 +8,9 @@ import { openPage } from '../ui/backdrop.js';
 import { COLOR, addPanel, addText, goTo } from '../view/screen.js';
 import { ruleRows } from './SetupScene.js';
 
+/** Nobody has typed a name here yet. */
+const isUnnamed = ({ name }) => /^PLAYER \d+$/.test(name);
+
 export class EntrantsScene extends Phaser.Scene
 {
     constructor ()
@@ -20,6 +23,9 @@ export class EntrantsScene extends Phaser.Scene
         settings.entrants ??= [ 1, 2, 3, 4 ].map((n) => ({ name: `PLAYER ${n}`, bot: n > 2 }));
         this.entry = null;
         this.showRules = false;
+        this.unnamed = [];              //  still to be asked before the start
+        this.starting = false;
+        this.lastDevice = null;
     }
 
     create ()
@@ -41,7 +47,7 @@ export class EntrantsScene extends Phaser.Scene
         }
 
         return [
-            { label: 'START THE TOURNAMENT', select: () => this.start() },
+            { label: 'START THE TOURNAMENT', select: () => { this.unnamed = list.filter((entrant) => !entrant.bot && isUnnamed(entrant)); this.start(); } },
             { label: 'RULES', select: () => this.toggleRules() },
             { label: 'NUMBER OF PLAYERS', value: () => String(list.length), change: (by) => this.resize(by) },
             ...list.map((entrant) => ({
@@ -72,10 +78,14 @@ export class EntrantsScene extends Phaser.Scene
 
     editName (entrant)
     {
-        const device = this.devices.presses().find((press) => press.action === 'action')?.device ?? 'menu';
+        //  Asked one after the other, the names all come from the device which pressed start
+        const device = this.devices.presses().find((press) => press.action === 'action')?.device ?? this.lastDevice ?? 'menu';
+
+        this.lastDevice = device;
 
         this.menu.enabled = false;
-        this.entry = new NameEntry(this, device, entrant.name, (name) => { entrant.name = name; });
+        this.entry = new NameEntry(this, device, isUnnamed(entrant) ? '' : entrant.name, (name) => { entrant.name = name || entrant.name; },
+            { title: `PLAYER ${settings.entrants.indexOf(entrant) + 1}, WHAT IS YOUR NAME?` });
     }
 
     refresh ()
@@ -88,8 +98,17 @@ export class EntrantsScene extends Phaser.Scene
         this.info.setLineSpacing(4);
     }
 
+    /** Asks everybody without a name first, then begins. */
     start ()
     {
+        if (this.unnamed.length)
+        {
+            this.editName(this.unnamed.shift());
+            this.starting = true;
+
+            return;
+        }
+
         saveSettings();
         goTo(this, 'Tournament', { tournament: new Tournament(settings.entrants) });
     }
@@ -115,6 +134,8 @@ export class EntrantsScene extends Phaser.Scene
                 this.entry = null;
                 this.menu.enabled = true;
                 this.menu.setRows(this.rows());
+
+                if (this.starting) { this.starting = false; this.start(); }
             }
 
             return;

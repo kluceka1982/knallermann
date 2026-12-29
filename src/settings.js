@@ -1,4 +1,6 @@
 /** Everything the player can change, kept in the browser between visits. */
+import { cleanName } from './config/names.js';
+
 const KEY = 'knallermann.settings';
 
 /**
@@ -40,7 +42,8 @@ function load ()
             ...base, ...saved,
             keyboards: base.keyboards.map((keys, i) => ({ ...keys, ...saved.keyboards?.[i] })),
             pad: { ...base.pad, ...saved.pad },
-            rules: { ...base.rules, ...saved.rules }
+            rules: { ...base.rules, ...saved.rules },
+            names: Object.fromEntries(Object.entries(saved.names ?? {}).map(([ device, name ]) => [ device, cleanName(name) ]))
         };
     }
     catch

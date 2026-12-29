@@ -129,7 +129,7 @@ export const title = () =>
     rocks(cliff, 520, 118, 120, 210, 26, 0x18305c, 0x132850);
     snowOn(cliff, (x) => 4 + Math.round(Math.sin(x * 0.4) * 1.4), [ 0xecf8ff, 0x7cb0dc ]);
     p.stamp(cliff, 0, 0);
-    howlingWolf(p, 553, 120, 1.12, 0x070c24);
+    howlingWolf(p, 550, 118, 1.05);
 
     //  Snowfields keep the bottom calm and dark
     p.each(0, 240, W, H, (x, y, ix, iy) =>
@@ -265,7 +265,7 @@ export const menuNear = () =>
         });
 
         //  Somebody is at home
-        howlingWolf(q, 2, 342, 0.42, 0x1c0c18);
+        howlingWolf(q, 0, 340, 0.34, 0x1c0c18);
 
         //  Sign with a paw, and two lanterns
         q.part(INK, (s) => s.rect(-10, 284, 20, 11, 0x74432a).rect(-10, 284, 20, 1, 0xa56a3a));

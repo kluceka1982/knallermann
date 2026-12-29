@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Players enter a name of up to 4 letters when they join, by keyboard or gamepad
+- The name shows in the match, tournament, high scores and award ceremony, locally and online
+
 ## 0.1.0 (first public version)
 
 - Four player matches on one screen, with bots, keyboards and gamepads

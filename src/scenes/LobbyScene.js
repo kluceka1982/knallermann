@@ -29,6 +29,7 @@ export class LobbyScene extends Phaser.Scene
         this.heat = this.tournament?.next();
         this.lobby = data.lobby ?? new LocalLobby(this.heat?.players);
         this.entry = null;
+        this.asked = new Set();         //  devices which were already asked for a name
         this.copied = false;
         this.join = null;
         this.startIn = START_DELAY;
@@ -124,6 +125,8 @@ export class LobbyScene extends Phaser.Scene
             else if (action === 'action' && device !== 'menu' && this.lobby.join(device))
             {
                 playSfx(this, 'join');
+
+                if (this.lobby.canRename && !settings.names[device] && !this.asked.has(device)) { this.askName(device, ''); }
             }
 
             return;
@@ -140,7 +143,7 @@ export class LobbyScene extends Phaser.Scene
             case 'special':
                 if (this.lobby.canRename && !slot.ready)
                 {
-                    this.entry = new NameEntry(this, device, slot.name, (name) => this.lobby.rename(device, name));
+                    this.askName(device, settings.names[device] ?? '');
                 }
                 break;
             case 'back':
@@ -151,6 +154,14 @@ export class LobbyScene extends Phaser.Scene
                 break;
             default:
         }
+    }
+
+    /** Whoever leaves it empty plays under the name of their wolf. */
+    askName (device, name)
+    {
+        this.asked.add(device);
+        this.entry = new NameEntry(this, device, name, (text) => { if (text) { this.lobby.rename(device, text); } },
+            { title: `${this.devices.name(device)}, WHAT IS YOUR NAME?` });
     }
 
     exit ()

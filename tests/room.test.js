@@ -30,7 +30,7 @@ test('two browsers share a room, see the same match, and a bot replaces who leav
     [ null, 'x', 5, {}, { t: 'seat' }, { t: 'input', seat: 99, value: 2 }, { t: 'change', device: 'kb7' } ].forEach(a.say);
     a.say({ t: 'seat', device: 'kb0', name: 'Phil <b>' });
     b.say({ t: 'seat', device: 'pad0', name: 'ANNA' });
-    assert.deepEqual(b.last('room').slots.map((s) => s.name), [ 'PHIL B', 'ANNA', '', '' ]);
+    assert.deepEqual(b.last('room').slots.map((s) => s.name), [ 'PHIL', 'ANNA', '', '' ]);
     a.say({ t: 'change', device: 'kb0', ready: true });
     b.say({ t: 'change', device: 'pad0', ready: true });
     await wait(1450);

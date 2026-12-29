@@ -110,7 +110,7 @@ export const characters = sheet(4, 2, 64, 80, (p, id, row) =>
         { arms: 'wave', bob: row ? 0.5 : 0, squeeze: row, swing: row ? 1 : 0 },
         { bob: row ? 0.5 : 0, swing: row ? 0.5 : -0.5, arms: 'hips' },
         { bob: row ? 1 : 0, swing: row ? -1 : 1, squeeze: row ? 1.5 : 0 },
-        { arms: 'thumb', bob: row ? 0.5 : 0, swing: row ? 0.5 : 0 }
+        { arms: 'shrug', bob: row ? 0.5 : 0, swing: row ? 0.5 : 0 }
     ][id]);
 });
 

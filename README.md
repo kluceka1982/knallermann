@@ -14,7 +14,8 @@ Blow up the blocks, grab the power-ups and be the last wolf standing.
 - **Tournament:** 2 to 12 people, with heats, a final, an award ceremony and high scores.
 
 Online play needs no game server: the browsers connect directly over WebRTC and find each other through the free public [PeerJS](https://peerjs.com) server.
-The browser that opened the room runs it, so keep that tab open. Very strict networks may block the connection.
+Google's STUN server and the PeerJS relay servers help when a direct connection is hard to make. Very strict networks may still block it.
+The browser that opened the room runs the match, so the match ends when the host leaves.
 
 ## What makes it different
 

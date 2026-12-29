@@ -39,6 +39,29 @@ function eye (p, x, y, w, h, color, mood)
     }
 }
 
+/** Heavy brows which run down to the nose. They stay while the eyes blink. */
+function scowl (p, x, y, ink, mood)
+{
+    if (mood !== 'x' && mood !== 'none')
+    {
+        p.rect(x - 7, y, 3, 1, ink, true).rect(x - 5, y + 1, 3, 1, ink, true).rect(x - 3, y + 2, 2, 1, ink, true);
+        p.rect(x + 4, y, 3, 1, ink, true).rect(x + 2, y + 1, 3, 1, ink, true).rect(x + 1, y + 2, 2, 1, ink, true);
+    }
+}
+
+/** Clenched teeth, w wide. The corners go up for a nasty grin, or down for a snarl. */
+function teeth (p, x, y, w, ink, grin)
+{
+    const corner = grin ? y - 1 : y + 2;
+
+    p.rect(x - w / 2, y, w, 3, ink, true).rect(x - w / 2 - 1, corner, 1, 2, ink, true).rect(x + w / 2, corner, 1, 2, ink, true);
+
+    for (let i = 0; i < w; i += 2)
+    {
+        p.rect(x - w / 2 + i + 0.2, y + 1, 1.2, 1, 0xffffff, true);
+    }
+}
+
 /** Boing: a snow wolf. The bobble of the blue hat sits on a spring. */
 function boingHead (p, ink, facing, mood, squeeze)
 {
@@ -61,23 +84,34 @@ function boingHead (p, ink, facing, mood, squeeze)
             //  Grey mask around the eyes, pale muzzle
             q.poly([ [ x - 9, -3 ], [ x, -1 ], [ x + 9, -3 ], [ x + 7, 2 ], [ x + 2, 3 ], [ x - 2, 3 ], [ x - 7, 2 ] ], 0x8ca4d8, true);
             q.oval(x, 4.6, 4, 3.4, 0xffffff, true);
-            eye(q, x - 5, -1, 2, 4, ink, mood);
-            eye(q, x + 3, -1, 2, 4, ink, mood);
 
-            if (mood === 'open')
+            //  An icy stare with tiny pupils. The right one is a little off
+            if (mood === 'open' || mood === 'happy' || mood === 'boo')
             {
-                q.rect(x - 5, 1, 1, 1, 0x7af0ff).rect(x + 3, 1, 1, 1, 0x7af0ff);
+                q.rect(x - 6, -1, 4, 3, 0xc8fbff, true).rect(x + 2, -1, 4, 3, 0xc8fbff, true);
+                q.rect(x - 6, 1, 4, 1, 0x7af0ff, true).rect(x + 2, 1, 4, 1, 0x7af0ff, true);
+                q.rect(x - 4, 0, 1, 2, ink).rect(x + 3, 0, 1, 1, ink);
+            }
+            else
+            {
+                eye(q, x - 6, -1, 3, 4, ink, mood);
+                eye(q, x + 3, -1, 3, 4, ink, mood);
             }
 
+            scowl(q, x, -2, ink, mood);
             q.rect(x - 1.5, 2, 3, 2, ink);
 
             if (mood === 'boo')
             {
                 q.oval(x, 6, 2, 1.8, ink, true);
             }
+            else if (mood !== 'x' && mood !== 'none')
+            {
+                teeth(q, x, 5, 6, ink, mood === 'happy');
+            }
             else
             {
-                q.rect(x - 2, 5, 1, 1, ink, true).rect(x - 1, 6, 2, 1, ink, true).rect(x + 1, 5, 1, 1, ink, true);
+                q.rect(x - 2, 6, 4, 1, ink, true);
             }
         }
 
@@ -134,8 +168,10 @@ function fangHead (p, ink, facing, mood)
         q.oval(x, 4, 7, 4, 0xffdfb8, true).oval(x, 6.8, 5, 1.4, 0xf0bd92, true);
         q.rect(x - 5, -2, 4, 5, 0xfff294, true).rect(x + 1, -2, 4, 5, 0xfff294, true);
         q.rect(x - 5, 2, 1, 1, 0xffdfb8, true).rect(x + 4, 2, 1, 1, 0xffdfb8, true);
-        eye(q, x - 3, -1, 2, 4, ink, mood);
-        eye(q, x + 1, -1, 2, 4, ink, mood);
+        const stare = mood === 'happy' ? 'open' : mood;
+
+        eye(q, x - 3, -1, 2, 4, ink, stare);
+        eye(q, x + 1, -1, 2, 4, ink, stare);
 
         if (mood !== 'x')
         {
@@ -153,7 +189,8 @@ function fangHead (p, ink, facing, mood)
         }
         else
         {
-            q.rect(x - 3, 5, 6, 1, ink, true);
+            q.rect(x - 4, mood === 'happy' ? 4 : 6, 1, 1, ink, true).rect(x + 3, mood === 'happy' ? 4 : 6, 1, 1, ink, true);
+            q.rect(x - 3, 5, 6, 2, ink, true).rect(x - 1, 5, 1, 1, 0xffffff, true).rect(x + 1, 5, 1, 1, 0xffffff, true);
         }
 
         q.rect(x - 3, 5, 1, 2, 0xffffff, true).rect(x + 2, 5, 1, 2, 0xffffff, true);
@@ -186,11 +223,13 @@ function gloopHead (p, ink, facing, mood, squeeze)
         const x = facing === 'side' ? 3.5 : 0;
 
         //  One eye is bigger than the other
-        if (mood === 'open' || mood === 'boo')
+        if (mood === 'open' || mood === 'happy' || mood === 'boo')
         {
             q.oval(x - 3.5, -0.5, 3.6, 4, ink, true).oval(x - 3.5, -0.5, 2.8, 3.2, 0xffffff, true);
             q.oval(x + 3.8, 0, 2.8, 3.2, ink, true).oval(x + 3.8, 0, 2, 2.4, 0xffffff, true);
-            q.rect(x - 4, -1, 2, 3, ink).rect(x + 3, -1, 2, 3, ink);
+            //  They look anywhere but at the same thing. One brow wonders about it
+            q.rect(x - 5, -3, 2, 2, ink).rect(x + 4, 0, 2, 2, ink);
+            q.rect(x - 6, -6, 4, 1, ink, true).rect(x + 2, -4, 2, 1, ink, true).rect(x + 4, -5, 2, 1, ink, true);
         }
         else
         {
@@ -209,7 +248,9 @@ function gloopHead (p, ink, facing, mood, squeeze)
         }
         else
         {
-            q.rect(x - 2, 6, 5, 1, ink, true).rect(x + 2, 7, 1, 1, 0xffffff, true);
+            //  A wavy mouth with the tongue hanging out
+            q.rect(x - 4, 6, 2, 1, ink, true).rect(x - 2, 5, 1, 1, ink, true).rect(x - 2, 6, 2, 1, ink, true).rect(x, 5.5, 2, 1, ink, true).rect(x + 2, 6, 2, 1, ink, true);
+            q.rect(x + 1, 6.5, 2, mood === 'happy' ? 3 : 2, 0xff7aa8, true).rect(x + 1, 6.5, 1, 1, 0xffb4cc, true);
         }
     });
 }
@@ -256,7 +297,23 @@ function rolloHead (p, ink, facing, mood)
         {
             q.oval(x + side, 0.5, 3.9, 3.9, ink, true).oval(x + side, 0.5, 3, 3, 0xc8f4ff, true);
             q.rect(x + side - 2, -1.5, 1.5, 1, 0xffffff, true).rect(x + side - 2, -0.5, 1, 1, 0xffffff, true).rect(x + side + 1, 2, 1, 1, 0x7ac0e8, true);
-            eye(q, x + side - 1 + (facing === 'side' ? 1 : 0), -1, 2, 3, ink, mood);
+
+            if (mood === 'x' || mood === 'none' || mood === 'blink')
+            {
+                eye(q, x + side - 1 + (facing === 'side' ? 1 : 0), -1, 2, 3, ink, mood);
+            }
+        }
+
+        if (mood === 'open' || mood === 'happy' || mood === 'boo')
+        {
+            //  Knocked on the head once too often: one pupil huge, one tiny
+            q.rect(x - 5, -1, 3, 3, ink).rect(x - 5, -1, 1, 1, 0xffffff).rect(x + 4, -1, 1, 2, ink);
+        }
+
+        if (mood !== 'x' && mood !== 'none')
+        {
+            q.rect(x - 7, -6, 2, 1, ink, true).rect(x - 6, -5, 3, 1, ink, true).rect(x - 4, -4, 3, 1, ink, true);
+            q.rect(x + 2, -6, 4, 1, ink, true).rect(x + 5, -5, 2, 1, ink, true);
         }
 
         q.rect(x - 1.5, 3, 3, 2, ink, true);
@@ -267,7 +324,15 @@ function rolloHead (p, ink, facing, mood)
         }
         else
         {
-            q.rect(x - 2, 6, 4, 1, ink, true).rect(x, 7, 2, 1, 0xea4a40, true);
+            //  A crooked mouth, or a grin which doesn't help
+            if (mood === 'happy')
+            {
+                teeth(q, x, 5, 6, ink, true);
+            }
+            else
+            {
+                q.rect(x - 4, 7, 2, 1, ink, true).rect(x - 2, 6, 3, 1, ink, true).rect(x + 1, 5, 3, 1, ink, true).rect(x + 1, 6, 1, 2, 0xffffff, true);
+            }
         }
     });
 
@@ -334,11 +399,10 @@ export function drawCharacter (p, id, facing, pose = {})
             hand(16 - b.arm + 1, cy + 2 + swing);
             hand(16 + b.arm - 1, cy + 2 + swing);
         }
-        else if (arms === 'thumb')
+        else if (arms === 'shrug')
         {
-            hand(16 - b.arm, cy + 1);
-            p.part(c.ink, (q) => q.rect(24.5, cy - 5.5 + swing, 1.5, 4, 0xd49c5c));
-            hand(16 + b.arm + 0.5, cy - 1 + swing);
+            hand(16 - b.arm - 2.6, cy - 2.5 + swing);
+            hand(16 + b.arm + 2.6, cy - 2.5 + swing);
         }
         else if (!side)
         {

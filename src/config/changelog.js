@@ -6,6 +6,16 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.2.0',
+        date: '2026-12-29',
+        title: 'NAME TAGS',
+        lines: [
+            'EVERY WOLF GETS A NAME TAG NOW. FOUR LETTERS, NO MORE.',
+            'SCRATCH IT IN BY KEYBOARD OR GAMEPAD WHEN YOU TAKE A SEAT.',
+            'THE CUP, THE SCORES AND YOUR ENEMIES WILL REMEMBER IT.'
+        ]
+    },
+    {
         version: '0.1.0',
         date: '2026-12-29',
         title: 'FIRST HOWL',

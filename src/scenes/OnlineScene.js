@@ -47,7 +47,7 @@ export class OnlineScene extends Phaser.Scene
         const device = this.devices.presses().find((press) => press.action === 'action')?.device ?? 'menu';
 
         this.menu.enabled = false;
-        this.entry = new NameEntry(this, device, '', (code) => { if (code) { this.connect(() => new GuestConnection(code)); } }, 'ROOM CODE');
+        this.entry = new NameEntry(this, device, '', (code) => { if (code) { this.connect(() => new GuestConnection(code)); } }, { title: 'ROOM CODE', digits: true });
     }
 
     /** @param {Function} create makes the connection */

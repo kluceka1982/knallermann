@@ -6,6 +6,7 @@
  * simulation with the same inputs, so all of them see the same match.
  */
 import { HASH_EVERY, SILENCE_MS, TICKS_PER_MESSAGE } from './protocol.js';
+import { cleanName } from '../config/names.js';
 import { DROPPED } from '../sim/constants.js';
 import { plainTimer } from './steadyTimer.js';
 
@@ -15,7 +16,6 @@ const MESSAGE_MS = (1000 / 60) * TICKS_PER_MESSAGE;
 const LONGEST_MATCH = 60 * 60 * 60;
 
 const clampInt = (value, min, max, fallback) => (Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : fallback);
-const cleanName = (name) => String(name ?? '').toUpperCase().replace(/[^A-Z0-9 -]/g, '').trim().slice(0, 8);
 const cleanDevice = (device) => (/^(kb|pad)[0-3]$/.test(device) ? device : null);
 
 /** Takes only known rules, each within its limits. */
