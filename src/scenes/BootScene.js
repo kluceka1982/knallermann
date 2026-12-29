@@ -47,9 +47,9 @@ export class BootScene extends Phaser.Scene
 
         this.createAnimations();
 
-        //  ?room=ABCD is an invite link. ?scene=Menu skips the intro while developing
+        //  ?room=ABCD and #invite=... are invite links. ?scene=Menu skips the intro while developing
         const query = new URLSearchParams(location.search);
-        const wanted = query.has('room') ? 'Online' : query.get('scene');
+        const wanted = query.has('room') || location.hash.includes('invite=') ? 'Online' : query.get('scene');
 
         this.scene.start(this.scene.manager.keys[wanted] ? wanted : 'Intro');
     }

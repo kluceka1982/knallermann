@@ -4,9 +4,10 @@ import { playMusic, playSfx } from '../audio/sound.js';
 import { ICON } from '../config/assets.js';
 import { LocalLobby } from '../game/LocalLobby.js';
 import { settings } from '../settings.js';
+import { Trouble, readCode } from '../net/direct.js';
 import { NameEntry } from '../ui/NameEntry.js';
 import { openPage } from '../ui/backdrop.js';
-import { CHARACTER_BOMBS, CHARACTER_NAMES, COLOR, PLAYER_COLORS, WIDTH, addPanel, addText, goTo } from '../view/screen.js';
+import { CHARACTER_BOMBS, CHARACTER_NAMES, COLOR, PLAYER_COLORS, WIDTH, addPanel, addText, copyText, goTo, onPaste } from '../view/screen.js';
 
 const CARD_W = 146;
 const CARD_H = 208;
@@ -30,7 +31,7 @@ export class LobbyScene extends Phaser.Scene
         this.lobby = data.lobby ?? new LocalLobby(this.heat?.players);
         this.entry = null;
         this.asked = new Set();         //  devices which were already asked for a name
-        this.copied = false;
+        this.note = null;               //  { text, color } about the last invite
         this.join = null;
         this.startIn = START_DELAY;
     }
@@ -47,6 +48,9 @@ export class LobbyScene extends Phaser.Scene
         this.cards = this.lobby.slots.map((slot, i) => this.createCard(i, this.lobby.slots.length));
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.lobby.detach?.());
         this.lobby.attach?.(this);
+
+        if (this.lobby.canInvite) { onPaste(this, (text) => this.takeAnswer(text)); }
+
         this.refresh();
     }
 
@@ -85,9 +89,12 @@ export class LobbyScene extends Phaser.Scene
             return;
         }
 
-        if (this.lobby.inviteLink && this.devices.typed.some((event) => event.code === 'KeyC' && !event.repeat))
+        if (this.mode === 'online')
         {
-            this.copyLink();
+            const typed = (code) => this.devices.typed.some((event) => event.code === code && !event.repeat);
+
+            if (this.lobby.inviteLink && typed('KeyC')) { this.copyLink(); }
+            if (this.lobby.canInvite && typed('KeyX')) { this.copyDirectLink(); }
         }
 
         for (const press of this.devices.presses(false))
@@ -105,11 +112,47 @@ export class LobbyScene extends Phaser.Scene
 
     copyLink ()
     {
-        navigator.clipboard?.writeText(this.lobby.inviteLink).then(() =>
+        copyText(this.lobby.inviteLink).then(() => this.tell('LINK COPIED, SEND IT TO YOUR FRIENDS!'));
+    }
+
+    tell (text, color = COLOR.white)
+    {
+        this.note = { text, color };
+
+        if (this.sys.isActive()) { playSfx(this, color === COLOR.red ? 'back' : 'pickup'); }
+    }
+
+    /** The way in without the PeerJS server: one link per friend, who sends an answer back. */
+    async copyDirectLink ()
+    {
+        this.note = { text: 'MAKING A DIRECT LINK...', color: COLOR.dim };
+
+        try
         {
-            playSfx(this, 'pickup');
-            this.copied = true;
-        }).catch(() => {});
+            await copyText(await this.lobby.directLink());
+            this.tell('LINK FOR ONE FRIEND COPIED. PASTE THE ANSWER HERE WITH CTRL+V');
+        }
+        catch
+        {
+            this.tell('NO DIRECT LINK IN THIS BROWSER', COLOR.red);
+        }
+    }
+
+    async takeAnswer (text)
+    {
+        const pasted = readCode(text);
+
+        if (pasted?.kind !== 'answer') { this.tell('THAT IS NO ANSWER. ASK YOUR FRIEND TO COPY IT AGAIN', COLOR.red); return; }
+
+        try
+        {
+            await this.lobby.accept(pasted.code);
+            this.tell('ANSWER ACCEPTED, YOUR FRIEND IS ON THE WAY', COLOR.green);
+        }
+        catch (error)
+        {
+            this.tell(error instanceof Trouble ? error.message : 'THIS ANSWER DOES NOT WORK. MAKE A NEW LINK', COLOR.red);
+        }
     }
 
     handle ({ device, action })
@@ -248,10 +291,11 @@ export class LobbyScene extends Phaser.Scene
 
         const keys = [ 0, 1, 2, 3 ].filter((i) => !this.lobby.slotOf(`kb${i}`)).map((i) => this.devices.buttonName(`kb${i}`, 'action'));
 
-        const invite = this.lobby.inviteLink ? (this.copied ? 'LINK COPIED, SEND IT TO YOUR FRIENDS!' : 'C: COPY INVITE LINK') : '';
+        const hint = [ this.lobby.inviteLink && 'C: COPY INVITE LINK', this.lobby.canInvite && 'X: DIRECT LINK FOR ONE FRIEND' ].filter(Boolean).join('   ');
+        const { text, color } = this.lobby.message ? { text: this.lobby.message, color: COLOR.red } : this.note ?? { text: hint, color: COLOR.white };
 
-        this.status.setText(this.lobby.message ?? invite).setTint(this.lobby.message ? COLOR.red : COLOR.white);
-        this.status.setFontSize(this.lobby.inviteLink ? 8 : 16);
+        this.status.setText(text).setTint(color);
+        this.status.setFontSize(this.mode === 'online' ? 8 : 16);
 
         if (!this.lobby.message)
         {

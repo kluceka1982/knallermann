@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Direct links: a second way to play online, without the PeerJS server
+- If PeerJS cannot be reached, a room still opens and works with direct links
+
 ## 0.2.0
 
 - Players enter a name of up to 4 letters when they join, by keyboard or gamepad

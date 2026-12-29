@@ -13,9 +13,14 @@ Blow up the blocks, grab the power-ups and be the last wolf standing.
 - **Online:** open a room and give your friends the code. Several players can share one computer here too.
 - **Tournament:** 2 to 12 people, with heats, a final, an award ceremony and high scores.
 
-Online play needs no game server: the browsers connect directly over WebRTC and find each other through the free public [PeerJS](https://peerjs.com) server.
-Google's STUN server and the PeerJS relay servers help when a direct connection is hard to make. Very strict networks may still block it.
-The browser that opened the room runs the match, so the match ends when the host leaves.
+### Playing online
+
+The browsers connect directly over WebRTC, there is no game server. The browser that opened the room runs the match, so the match ends when the host leaves. There are two ways in:
+
+- **Room code:** share the code, or press C for an invite link. The free public [PeerJS](https://peerjs.com) server helps the browsers find each other, and its relay helps when no direct line works.
+- **Direct link, without PeerJS:** press X in the room to copy a link for one friend. The friend opens it, presses C and sends the copied answer back. Paste it in the lobby with Ctrl+V. The friend's page has to stay open meanwhile, and every friend needs their own link.
+
+Both use public STUN servers, so that a browser learns its own address. A direct link and its answer contain the sender's internet address, so send them only to friends. Very strict networks may block online play.
 
 ## What makes it different
 

@@ -37,13 +37,30 @@ export class OnlineLobby
 
     get title ()
     {
-        return `ROOM CODE ${this.code}`;
+        return this.code ? `ROOM CODE ${this.code}` : 'DIRECT ROOM';
     }
 
-    /** Opens the game with the code already filled in. */
+    /** Opens the game with the code already filled in. Null without the PeerJS server. */
     get inviteLink ()
     {
-        return `${location.origin}${location.pathname}?room=${this.code}`;
+        return this.code ? `${location.origin}${location.pathname}?room=${this.code}` : null;
+    }
+
+    /** Only the host can let somebody in directly. */
+    get canInvite ()
+    {
+        return Boolean(this.connection.invite) && !this.lost;
+    }
+
+    /** A link for one friend, which works without the PeerJS server. */
+    async directLink ()
+    {
+        return `${location.origin}${location.pathname}#invite=${await this.connection.invite()}`;
+    }
+
+    accept (code)
+    {
+        return this.connection.accept(code);
     }
 
     get message ()

@@ -6,6 +6,16 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.3.0',
+        date: '2026-12-29',
+        title: 'SECRET TUNNEL',
+        lines: [
+            'THE MEETING POINT IS SNOWED IN? DIG A TUNNEL TO YOUR FRIENDS.',
+            'THE HOST SENDS A LINK, THE FRIEND SENDS AN ANSWER BACK.',
+            'THE ROOM CODE STILL WORKS, AND IT IS STILL THE QUICK WAY IN.'
+        ]
+    },
+    {
         version: '0.2.0',
         date: '2026-12-29',
         title: 'NAME TAGS',

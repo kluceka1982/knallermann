@@ -60,6 +60,28 @@ export function addSnow (scene, depth = 1, frequency = 90)
     }).setDepth(depth);
 }
 
+/** Puts a text on the clipboard. If the browser forbids that, it shows the text for copying by hand. */
+export async function copyText (text)
+{
+    try
+    {
+        await navigator.clipboard.writeText(text);
+    }
+    catch
+    {
+        window.prompt('Copy this:', text);
+    }
+}
+
+/** Calls back with every text pasted (Ctrl+V) while the scene runs. */
+export function onPaste (scene, callback)
+{
+    const listener = (event) => callback(event.clipboardData?.getData('text') ?? '');
+
+    window.addEventListener('paste', listener);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('paste', listener));
+}
+
 /** Leaves a scene with a short fade. */
 export function goTo (scene, key, data = {})
 {
