@@ -2,8 +2,7 @@
 
 ## 0.4.0
 
-- New, bigger award ceremony with its own sounds
-- Redrawn howling wolf in the main menu and new faces for all four characters
+- New, bigger award ceremony with five new sounds
 - High scores are easier to read
 
 ## 0.3.0
@@ -15,6 +14,7 @@
 
 - Players enter a name of up to 4 letters when they join, by keyboard or gamepad
 - The name shows in the match, tournament, high scores and award ceremony, locally and online
+- Redrawn howling wolf in the main menu and new faces for all four characters
 
 ## 0.1.0 (first public version)
 
