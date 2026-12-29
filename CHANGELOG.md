@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- The main menu shows the version number
+- The controller test also shows the version, whether the game runs in a tab or an app window, and which controllers the browser reports
+
 ## 0.5.0
 
 - Ghosts haunt for 8 seconds, once per round, and fade while the time runs out

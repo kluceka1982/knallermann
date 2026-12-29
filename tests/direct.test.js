@@ -19,3 +19,11 @@ test('pasted text is recognised by its kind', () =>
     assert.deepEqual(readCode('?room=AB2C'), { kind: 'room', code: 'AB2C' });
     assert.equal(readCode('hello'), null);
 });
+
+test('the changelog in the game names the version in package.json', async () =>
+{
+    const { readFile } = await import('node:fs/promises');
+    const { GAME_VERSION } = await import('../src/config/changelog.js');
+
+    assert.equal(GAME_VERSION, JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
+});

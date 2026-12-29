@@ -6,6 +6,15 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.5.1',
+        date: '2026-12-29',
+        title: 'NUMBERED FUR',
+        lines: [
+            'THE MAIN MENU SHOWS WHICH VERSION OF THE DEN YOU ARE IN.',
+            'THE CONTROLLER TEST TELLS MORE WHEN A PAW STAYS SILENT.'
+        ]
+    },
+    {
         version: '0.5.0',
         date: '2026-12-29',
         title: 'SHORT HAUNT',
@@ -66,3 +75,6 @@ export const CHANGELOG = [
         ]
     }
 ];
+
+/** The version of the game, as in package.json. */
+export const GAME_VERSION = CHANGELOG[0].version;

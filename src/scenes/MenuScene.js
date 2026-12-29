@@ -2,9 +2,10 @@
 import Phaser from 'phaser';
 import { playMusic, playSfx } from '../audio/sound.js';
 import { PARTICLE, PLAYER_KEYS } from '../config/assets.js';
+import { GAME_VERSION } from '../config/changelog.js';
 import { closeConnection } from '../net/Connection.js';
 import { MenuList } from '../ui/MenuList.js';
-import { HEIGHT, WIDTH, addImage, addSnow, goTo, setupScreen } from '../view/screen.js';
+import { COLOR, HEIGHT, WIDTH, addImage, addSnow, addText, goTo, setupScreen } from '../view/screen.js';
 
 const GROUND = 344;
 
@@ -39,6 +40,7 @@ export class MenuScene extends Phaser.Scene
             { label: 'SETTINGS', select: () => goTo(this, 'Settings') }
         ], { x: WIDTH / 2, y: 134, width: 190, rowHeight: 27 });
 
+        addText(this, WIDTH - 6, 6, `V${GAME_VERSION}`, { origin: [ 1, 0 ], color: COLOR.dim }).setDepth(20);
         addImage(this, 8, 8, 'emblem')?.setOrigin(0).setDepth(20);
     }
 

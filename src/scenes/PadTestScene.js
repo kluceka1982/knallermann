@@ -1,6 +1,7 @@
 /** Shows live what every gamepad sends, to find out why one doesn't work. */
 import Phaser from 'phaser';
 import { ICON } from '../config/assets.js';
+import { GAME_VERSION } from '../config/changelog.js';
 import { openPage } from '../ui/backdrop.js';
 import { COLOR, WIDTH, addPanel, addText, goTo } from '../view/screen.js';
 
@@ -10,7 +11,7 @@ const LEAVE_MS = 1000;
 
 const HELP = [
     'NO CONTROLLER YET? CLICK INTO THE GAME, THEN PRESS A ON THE CONTROLLER.',
-    'STILL NOTHING? CLOSE STEAM AND OTHER CONTROLLER TOOLS, THEN RELOAD THE PAGE.'
+    'STILL NOTHING? CLOSE ALL WINDOWS OF THE BROWSER, OR STEAM, AND TRY AGAIN.'
 ];
 
 export class PadTestScene extends Phaser.Scene
@@ -26,6 +27,7 @@ export class PadTestScene extends Phaser.Scene
         this.held = 0;
         this.help = HELP.map((line, i) => addText(this, WIDTH / 2, 258 + i * 18, line, { origin: 0.5, color: i ? COLOR.dim : COLOR.white }));
         this.browser = addText(this, WIDTH / 2, 304, '', { origin: 0.5, color: COLOR.dim });
+        this.details = addText(this, WIDTH / 2, 322, '', { origin: 0.5, color: COLOR.dim });
         this.cards = [ 0, 1, 2, 3 ].map((i) => this.createCard(i));
         this.graphics = this.add.graphics().setDepth(5);
     }
@@ -53,7 +55,11 @@ export class PadTestScene extends Phaser.Scene
         this.graphics.clear();
         this.cards.forEach((card, i) => this.drawPad(card, devices.pads[i]));
 
-        const known = [ ...navigator.getGamepads?.() ?? [] ].filter(Boolean).length;
+        const pads = [ ...navigator.getGamepads?.() ?? [] ].filter(Boolean);
+        const known = pads.length;
+        const place = matchMedia('(display-mode: browser)').matches ? 'BROWSER TAB' : 'APP WINDOW';
+
+        this.details.setText(`V${GAME_VERSION}, ${place}${pads.map(({ index, id }) => `, ${index}: ${id.toUpperCase().replace(/ ?\(.*/, '')}`).join('').slice(0, 50)}`);
 
         this.browser.setText(navigator.getGamepads
             ? `THE BROWSER REPORTS ${known} CONTROLLER${known === 1 ? '' : 'S'}${document.hasFocus() ? '' : '. THIS WINDOW IS NOT ACTIVE!'}`
