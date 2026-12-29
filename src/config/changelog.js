@@ -6,6 +6,19 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.4.0',
+        date: '2026-12-29',
+        title: 'THE BIG SHOW',
+        lines: [
+            'THE AWARD CEREMONY MOVED INTO THE GOLDEN HALL.',
+            'THE PODIUM HAS TEETH. DO NOT FEED IT.',
+            'SOMETHING BEHIND THE WINDOW IS WATCHING THE WINNER.',
+            'LAST PLACE GETS A BATH. IT NEEDS ONE.',
+            'ALL FOUR WOLVES PRACTISED THEIR FACES. MEANER AND MORE CONFUSED.',
+            'A NEW WOLF HOWLS AT THE MOON OVER THE MAIN MENU.'
+        ]
+    },
+    {
         version: '0.3.0',
         date: '2026-12-29',
         title: 'SECRET TUNNEL',

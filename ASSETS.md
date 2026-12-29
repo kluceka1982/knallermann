@@ -108,6 +108,13 @@ Cold outside, warm inside: a wolf pack lives in a snowy den and settles everythi
 | `ui/font.png` | 128 x 48 | 8 x 8 | ASCII 32 to 126, 16 per row. White, tinted by code. Used at 1x, 2x and 3x |
 | `ui/logo.png` | 320 x 96 | | The word KNALLERMANN, transparent around it |
 | `ui/emblem.png` | 128 x 40 | | Emblem of the Winterwolf Den: wolf badge with the name beside it, transparent around it |
+| `ceremony/curtain.png` | 336 x 360 | | Left half of the curtain. The right half is mirrored |
+| `ceremony/eye.png` | 672 x 112 | 112 x 112 | The giant eye in the window: closed, two steps, open, looking left, looking right |
+| `ceremony/guests.png` | 192 x 64 | 24 x 32 | 8 guests from behind. Second row: paws up |
+| `ceremony/flyers.png` | 160 x 96 | 40 x 32 | Winged fish, sausage and bomb, one per row, 4 beats of the wings |
+| `ceremony/tub.png` | 96 x 32 | 48 x 32 | The bath for whoever comes fourth, 2 frames |
+| `ceremony/herald.png` | 96 x 48 | 48 x 48 | The trumpeter: waiting, blowing |
+| `ceremony/treasure.png` | 32 x 8 | 8 x 8 | Falls on the winner: coin, jewel, bone, fish |
 | `app/icon-16.png` to `app/icon-512.png` | 16, 32, 48, 96, 192, 256, 512 | | Browser tab and installed web app: a bomb with wolf ears. 16 to 48 show only the head |
 | `app/maskable-192.png`, `app/maskable-512.png` | 192, 512 | | The same for systems which cut icons into a shape. Everything important stays inside the middle 80 % |
 | `app/apple-touch-180.png` | 180 x 180 | | Home screen of iPhone and iPad, without transparency |
@@ -224,6 +231,11 @@ notes are wrapped round to the start. Aim for 30 to 60 seconds each.
 | `applause.wav` | Crowd cheering at the ceremony | 3 s |
 | `points.wav` | Points counting up. Repeats quickly, so a soft tick | 0.05 s |
 | `highscore.wav` | Somebody enters the high score table | 1 s |
+| `curtain.wav` | The heavy velvet curtain at the ceremony opens | 1.5 s |
+| `toot.wav` | The penguin's wrong trumpet fanfare, for each place | 0.7 s |
+| `eye.wav` | The giant eye behind the window opens, creak and wet blink | 1 s |
+| `bath.wav` | The golden bathtub slides in, splashes, and the duck squeaks | 1.2 s |
+| `cheer.wav` | A small, very mixed crowd of odd creatures cheers | 2 s |
 | `move.wav`, `select.wav`, `join.wav`, `back.wav` | Menus | 0.05 to 0.3 s |
 
 The game runs without any audio file: a missing one is skipped with a console warning.

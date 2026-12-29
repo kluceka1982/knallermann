@@ -11,6 +11,7 @@ export const PLAYER_KEYS = [ 'player1', 'player2', 'player3', 'player4' ];
 
 /** Single pictures: key -> file. */
 export const IMAGES = {
+    'show-curtain': 'images/ceremony/curtain.png',
     'bg-title': 'images/bg/title.png',
     'bg-menu-far': 'images/bg/menu-far.png',
     'bg-menu-near': 'images/bg/menu-near.png',
@@ -31,6 +32,12 @@ export const SHEETS = {
     ghosts: { file: 'images/players/ghosts.png', w: 32, h: 40 },
     'tiles-events': { file: 'images/tiles/events.png', w: 24, h: 24 },
     'tiles-decor': { file: 'images/tiles/decor.png', w: 24, h: 24 },
+    'show-eye': { file: 'images/ceremony/eye.png', w: 112, h: 112 },
+    'show-guests': { file: 'images/ceremony/guests.png', w: 24, h: 32 },
+    'show-flyers': { file: 'images/ceremony/flyers.png', w: 40, h: 32 },
+    'show-tub': { file: 'images/ceremony/tub.png', w: 48, h: 32 },
+    'show-herald': { file: 'images/ceremony/herald.png', w: 48, h: 48 },
+    'show-treasure': { file: 'images/ceremony/treasure.png', w: 8, h: 8 },
     bombs: { file: 'images/items/bombs.png', w: 24, h: 24 },
     ...Object.fromEntries([ 1, 2, 3, 4 ].map((n) => [ `flame${n}`, { file: `images/items/flame${n}.png`, w: 24, h: 24 } ])),
     knallermann: { file: 'images/fx/knallermann.png', w: 192, h: 192 },
@@ -104,7 +111,8 @@ const SFX_NAMES = [
     'bounce', 'stick', 'roll', 'hunt', 'chain', 'charge', 'knallermann',
     'ghost', 'boo', 'push', 'revive', 'warn', 'ice', 'belt', 'blackout', 'gravity',
     'teleport', 'throw', 'detonate', 'mine', 'star', 'swap', 'freeze',
-    'drumroll', 'cup', 'applause', 'points', 'highscore'
+    'drumroll', 'cup', 'applause', 'points', 'highscore',
+    'curtain', 'toot', 'eye', 'bath', 'cheer'
 ];
 
 export const SFX = Object.fromEntries(SFX_NAMES.map((name) => [ name, `audio/sfx/${name}.wav` ]));

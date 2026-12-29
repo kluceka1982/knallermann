@@ -1,6 +1,7 @@
 /**
  * Shader effects. They hook in from outside and only look at the game, so the
- * simulation and online matches never notice them. Without WebGL nothing happens.
+ * simulation and online matches never notice them. Without WebGL only the show of the
+ * award ceremony (stage.js) runs.
  */
 import Phaser from 'phaser';
 import { settings } from '../settings.js';
@@ -8,17 +9,19 @@ import { ceremonyFx } from './ceremony.js';
 import { matchFx } from './match.js';
 import { menuFx } from './menu.js';
 import { registerNodes } from './Screen.js';
+import { ceremonyStage } from './stage.js';
 
 /** Each function runs when its scene has been created, and may return an update(time, delta). */
 const SCENES = { Menu: menuFx, Match: matchFx, Ceremony: ceremonyFx };
 
-function hook (game, key, start)
+/** Runs start(scene) each time the scene has been created. Shaders can be switched off, the show can't. */
+function hook (game, key, start, shader = true)
 {
     const scene = game.scene.getScene(key);
 
     scene?.events.on(Phaser.Scenes.Events.CREATE, () =>
     {
-        if (settings.effects === false)
+        if (shader && settings.effects === false)
         {
             return;
         }
@@ -34,6 +37,8 @@ export function installFx (game)
 {
     const start = () =>
     {
+        hook(game, 'Ceremony', ceremonyStage, false);
+
         if (game.renderer.type === Phaser.WEBGL)
         {
             registerNodes(game);

@@ -231,6 +231,24 @@ void main ()
     gl_FragColor = vec4(c, 0.0);
 }`;
 
+/** Golden rays which turn behind the winner. */
+export const RAYS = `${HEAD}
+uniform float uTime;
+uniform float uPower;
+uniform vec2 uSize;
+${DITHER}
+void main ()
+{
+    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uSize) - uSize * 0.5;
+    float r = length(p);
+    float a = atan(p.y, p.x);
+    float ray = smoothstep(0.1, 0.5, sin(a * 11.0 + uTime * 0.5)) + 0.5 * smoothstep(0.3, 0.7, sin(a * 7.0 - uTime * 0.8));
+    float fade = smoothstep(62.0, 78.0, r) * (1.0 - smoothstep(100.0, uSize.y * 0.5, r));
+    vec3 c = mix(vec3(1.0, 0.72, 0.2), vec3(1.0, 0.35, 0.5), 0.5 + 0.5 * sin(a * 3.0 + uTime));
+    c = floor(c * ray * fade * uPower * 0.34 * 14.0 + bayer(p + 512.0)) / 14.0;
+    gl_FragColor = vec4(c, 0.0);
+}`;
+
 /** The lettering: embers breathe in the lower half and a streak of light runs across. */
 export const LOGO = `
 #pragma phaserTemplate(shaderName)

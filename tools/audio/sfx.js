@@ -458,6 +458,110 @@ const EFFECTS = {
             s.tone({ at: 0.4 + i * 0.07, length: 0.12, from: hz(note), wave: 'triangle', level: 0.25 }));
     } ],
 
+    curtain: [ 1.5, (s) =>
+    {
+        //  Heavy velvet: a slow swish in two pulls, with the rings rattling along the rail
+        s.hiss({ length: 0.9, from: 350, to: 1500, type: 'bandpass', q: 0.8, attack: 0.2, fall: 1, level: 0.9 });
+        s.hiss({ at: 0.45, length: 1.05, from: 1700, to: 260, type: 'bandpass', q: 0.8, attack: 0.25, fall: 1.2, level: 1 });
+        s.tone({ length: 0.5, from: 70, to: 48, wave: 'sine', attack: 0.03, level: 0.35 });
+
+        for (let i = 0; i < 16; i++)
+        {
+            const at = 0.08 + i * 0.07 + (i % 3) * 0.012;
+
+            s.tone({ at, length: 0.06, from: 2300 + (i * 577) % 1300, wave: 'triangle', level: 0.16, fall: 3 });
+        }
+
+        //  It bumps against the wall
+        s.tone({ at: 1.2, length: 0.28, from: 105, to: 45, wave: 'sine', level: 0.3 });
+    } ],
+    toot: [ 0.7, (s) =>
+    {
+        //  A penguin who has never held a trumpet: flat, sharp, and then it cracks
+        const horn = s.mouth([ [ 900, 1300, 0.7, 1 ], [ 2300, 2700, 0.7, 0.5 ], [ 500, 500, 0.7, 0.6 ] ]);
+        const honk = (at, length, from, to, wobble) =>
+        {
+            s.tone({ at, length, from, to, wave: 'sawtooth', attack: 0.012, fall: 0.4, level: 0.7, wobble, rate: 19, out: horn });
+            s.tone({ at, length, from: from * 1.02, to: to * 0.97, wave: 0.125, attack: 0.012, fall: 0.4, level: 0.5, wobble, rate: 23, out: horn });
+        };
+
+        honk(0, 0.1, 385, 372, 30);
+        honk(0.12, 0.09, 392, 380, 30);
+        honk(0.22, 0.2, 505, 548, 70);
+        honk(0.42, 0.28, 690, 610, 130);
+        s.tone({ at: 0.47, length: 0.1, from: 1350, to: 2100, wave: 0.25, attack: 0.01, fall: 0.8, level: 0.35 });
+        s.hiss({ at: 0.55, length: 0.15, from: 1600, type: 'bandpass', q: 2, level: 0.2 });
+    } ],
+    eye: [ 1, (s) =>
+    {
+        //  The lid creaks: clicks which come faster while it opens
+        for (let at = 0, gap = 0.05; at < 0.6; at += gap, gap = Math.max(0.012, gap * 0.94))
+        {
+            s.hiss({ at, length: 0.022, from: 320 + at * 700, type: 'bandpass', q: 5, hold: 2, level: 1 });
+            s.tone({ at, length: 0.02, from: 95 + at * 130, wave: 'sawtooth', level: 0.4 });
+        }
+
+        s.tone({ length: 0.85, from: 38, to: 66, wave: 'triangle', attack: 0.2, fall: 0.8, level: 0.6, wobble: 40, rate: 5 });
+
+        //  Then one wet blink
+        s.hiss({ at: 0.66, length: 0.13, from: 2400, to: 320, q: 9, level: 0.45 });
+        s.tone({ at: 0.68, length: 0.09, from: 520, to: 130, wave: 'sine', level: 0.6 });
+        s.tone({ at: 0.79, length: 0.12, from: 170, to: 740, wave: 'sine', level: 0.6 });
+        s.hiss({ at: 0.83, length: 0.1, from: 700, to: 2600, q: 8, level: 0.25 });
+    } ],
+    bath: [ 1.2, (s) =>
+    {
+        //  Gold scrapes over the floor and stops with a clonk
+        s.hiss({ length: 0.42, from: 700, to: 1500, type: 'bandpass', q: 3, hold: 3, attack: 0.05, fall: 0.5, level: 0.6 });
+        s.tone({ length: 0.42, from: 95, to: 150, wave: 'sawtooth', attack: 0.05, fall: 0.5, level: 0.25, wobble: 80, rate: 21 });
+
+        for (const [ ratio, level ] of [ [ 1, 0.4 ], [ 2.32, 0.25 ], [ 4.25, 0.15 ] ])
+        {
+            s.tone({ at: 0.4, length: 0.5, from: 310 * ratio, wave: 'sine', level, fall: 2.5 });
+        }
+
+        //  The water goes on without the tub
+        s.hiss({ at: 0.44, length: 0.5, from: 5200, to: 700, attack: 0.03, level: 0.6 });
+
+        [ 0.6, 0.67, 0.73, 0.82 ].forEach((at, i) =>
+            s.tone({ at, length: 0.06, from: 380 + (i * 210) % 500, to: 900 + (i * 170) % 600, wave: 'sine', level: 0.3 }));
+
+        //  Squeak in, squeak out
+        s.tone({ at: 0.88, length: 0.12, from: 950, to: 1750, wave: 0.25, attack: 0.01, fall: 0.5, level: 0.5, wobble: 60, rate: 45 });
+        s.tone({ at: 1.02, length: 0.17, from: 1650, to: 820, wave: 0.25, attack: 0.01, fall: 0.8, level: 0.5, wobble: 60, rate: 45 });
+    } ],
+    cheer: [ 2, (s) =>
+    {
+        const random = seededRandom(13);
+
+        //  A few flippers, paws and tentacles clap out of time
+        for (let i = 0; i < 46; i++)
+        {
+            const at = random() * 1.8;
+
+            s.hiss({ at, length: 0.05, from: 500 + random() * 1500, type: 'bandpass', q: 2, hold: 2, level: 0.45 * (1 - at / 2.4) });
+        }
+
+        //  Somebody big, somebody small, somebody who only gargles
+        const crowd = s.mouth([ [ 380, 800, 0.6, 1 ], [ 1700, 1200, 0.6, 0.6 ] ]);
+        const voices = [
+            [ 0, 1.5, 88, 120, 60, 6 ], [ 0.1, 1.2, 240, 330, 90, 7 ], [ 0.25, 1.4, 180, 260, 250, 27 ],
+            [ 0.35, 1, 420, 560, 120, 11 ], [ 0.6, 1.2, 130, 95, 180, 15 ]
+        ];
+
+        for (const [ at, length, from, to, wobble, rate ] of voices)
+        {
+            s.tone({ at, length, from, to, wave: 'sawtooth', attack: 0.08, fall: 0.9, level: 0.5, wobble, rate, out: crowd });
+        }
+
+        s.howl({ at: 0.3, length: 1.5, note: 'G4', level: 0.35 });
+
+        //  Squeaks and a honk from the back row
+        [ [ 0.2, 1200, 1900 ], [ 0.75, 1500, 1100 ], [ 1.2, 1000, 2100 ] ].forEach(([ at, from, to ]) =>
+            s.tone({ at, length: 0.16, from, to, wave: 0.25, attack: 0.01, level: 0.16, wobble: 80, rate: 30 }));
+        s.tone({ at: 0.95, length: 0.22, from: 310, to: 285, wave: 0.125, attack: 0.01, fall: 0.4, level: 0.35, wobble: 60, rate: 20 });
+    } ],
+
     //  Menus
     move: [ 0.06, (s) => s.tone({ length: 0.06, from: hz('E5'), wave: 0.25 }) ],
     select: [ 0.18, (s) => run(s, [ 'E5', 'B5' ], 0.06, { wave: 0.25, length: 0.115 }) ],

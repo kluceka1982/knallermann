@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- New, bigger award ceremony with its own sounds
+- Redrawn howling wolf in the main menu and new faces for all four characters
+- High scores are easier to read
+
 ## 0.3.0
 
 - Direct links: a second way to play online, without the PeerJS server

@@ -176,7 +176,7 @@ export class CeremonyScene extends Phaser.Scene
         if (this.newScores.length)
         {
             const best = this.newScores.reduce((a, b) => (a.place < b.place ? a : b));
-            const text = addText(this, 320, 326, `NEW HIGH SCORE! ${best.name}: ${best.stats.score}`, { origin: 0.5, color: COLOR.gold }).setDepth(20);
+            const text = addText(this, 320, 326, `NEW HIGH SCORE! ${best.name}: ${best.stats.score}`, { origin: 0.5, color: COLOR.white }).setDepth(20);
 
             playSfx(this, 'highscore');
             this.tweens.add({ targets: text, alpha: 0.4, duration: 350, yoyo: true, repeat: -1 });

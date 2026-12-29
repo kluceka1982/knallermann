@@ -1,6 +1,6 @@
 {
   "name": "knallermann",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "A four player, retro pixel art bomb game, on one shared screen or online.",
   "type": "module",

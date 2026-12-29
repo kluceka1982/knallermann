@@ -101,8 +101,10 @@ async function save (file)
     return { path: file.path, ...report };
 }
 
-async function generateAll ()
+/** Renders and saves everything, or only the files whose names are given. */
+async function generateAll (names = [])
 {
+    const chosen = names.length ? files.filter((file) => names.some((name) => file.path.endsWith(`/${name}.wav`))) : files;
     const button = document.getElementById('all');
     const reports = [];
 
@@ -110,7 +112,7 @@ async function generateAll ()
 
     try
     {
-        for (const file of files)
+        for (const file of chosen)
         {
             status.textContent = `Rendering ${file.path} ...`;
             reports.push(await save(file));
@@ -150,7 +152,7 @@ for (const file of files)
     file.cells = [ row.insertCell(), row.insertCell(), row.insertCell(), row.insertCell() ];
 }
 
-document.getElementById('all').addEventListener('click', generateAll);
+document.getElementById('all').addEventListener('click', () => generateAll());
 document.getElementById('stop').addEventListener('click', stop);
 
 //  Vite reloads every open page when somebody edits the game. That would cut off a
@@ -163,7 +165,11 @@ import.meta.hot?.on('vite:beforeFullReload', () =>
     }
 });
 
-if (new URLSearchParams(location.search).has('auto'))
+//  ?auto makes everything, ?auto=toot,bath only those. Use the second for single changes:
+//  the browser rounds a little differently each time, and git would see every file as new.
+const auto = new URLSearchParams(location.search).get('auto');
+
+if (auto !== null)
 {
-    generateAll();
+    generateAll(auto.split(',').filter(Boolean));
 }
