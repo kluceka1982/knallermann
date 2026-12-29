@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>KNALLERMANN art studio</title>
+    <style>
+        body { background: #1a1828; color: #eee; font: 14px sans-serif; margin: 24px; }
+        #sheets { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+        figure { margin: 0; }
+        canvas { background: #444 repeating-conic-gradient(#555 0 25%, #444 0 50%) 0 0 / 16px 16px; image-rendering: pixelated; }
+    </style>
+</head>
+<body>
+    <button id="generate">Generate all</button> <span id="status">Ready</span>
+    <div id="sheets"></div>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

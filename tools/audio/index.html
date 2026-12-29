@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KNALLERMANN audio studio</title>
+    <style>
+        body { margin: 0 auto; max-width: 960px; padding: 24px; background: #1b1630; color: #f3ecff; font: 15px/1.5 ui-monospace, Consolas, monospace; }
+        h1 { color: #ffb52e; font-size: 24px; }
+        button { padding: 5px 12px; border: 0; background: #4a3d7c; color: inherit; font: inherit; cursor: pointer; }
+        button:hover, button:focus-visible { background: #6a58ad; }
+        button:disabled { opacity: .5; cursor: default; }
+        #all { background: #ffb52e; color: #1b1630; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        td, th { padding: 6px 8px; border-bottom: 1px solid #372e5c; text-align: left; }
+        .bad { color: #ff7b7b; }
+        .good { color: #7be08a; }
+    </style>
+</head>
+<body>
+    <h1>KNALLERMANN audio studio</h1>
+    <p>Renders all music and sound effects with WebAudio and saves them as WAV files in assets/audio.
+        "Loop point" plays the last and first seconds of a loop back to back.</p>
+    <button id="all">Generate all</button> <button id="stop">Stop sound</button>
+    <p id="status" role="status">Ready.</p>
+    <table>
+        <thead><tr><th>File</th><th>Listen</th><th>Seconds</th><th>Peak dB</th><th>RMS dB</th><th>Check</th></tr></thead>
+        <tbody id="files"></tbody>
+    </table>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/** Every image file and the function which paints it. Sizes and frame orders follow ASSETS.md. */
+import { appIcons } from './app-icons.js';
+import { ceremony, match, menuFar, menuNear, title } from './backgrounds.js';
+import { ghosts, player, portraits } from './characters.js';
+import { bombs, flame, knallermann, light, particles } from './effects.js';
+import { awards, cup, medals, mine, powerups } from './items.js';
+import { logo } from './logo.js';
+import { decor, events, THEMES, tiles } from './tiles.js';
+import { button, characters, cursor, emblem, font, icons, panel, podium } from './ui.js';
+
+const FOUR = [ 0, 1, 2, 3 ];
+
+export const sheets = {
+    ...Object.fromEntries(Object.keys(THEMES).map((name) => [ `images/tiles/${name}.png`, tiles(name) ])),
+    'images/tiles/events.png': events,
+    'images/tiles/decor.png': decor,
+
+    ...Object.fromEntries(FOUR.map((id) => [ `images/players/player${id + 1}.png`, player(id) ])),
+    'images/players/ghosts.png': ghosts,
+
+    'images/items/bombs.png': bombs,
+    ...Object.fromEntries(FOUR.map((level) => [ `images/items/flame${level + 1}.png`, flame(level) ])),
+    'images/items/powerups.png': powerups,
+    'images/items/mine.png': mine,
+
+    'images/fx/knallermann.png': knallermann,
+    'images/fx/light.png': light,
+    'images/fx/particles.png': particles,
+
+    'images/ui/portraits.png': portraits,
+    'images/ui/icons.png': icons,
+    'images/ui/panel.png': panel,
+    'images/ui/font.png': font,
+    'images/ui/logo.png': logo,
+    'images/ui/emblem.png': emblem,
+    'images/ui/button.png': button,
+    'images/ui/cursor.png': cursor,
+    'images/ui/characters.png': characters,
+    'images/ui/podium.png': podium,
+    'images/ui/cup.png': cup,
+    'images/ui/medals.png': medals,
+    'images/ui/awards.png': awards,
+
+    ...appIcons,
+
+    'images/bg/title.png': title,
+    'images/bg/menu-far.png': menuFar,
+    'images/bg/menu-near.png': menuNear,
+    'images/bg/ceremony.png': ceremony,
+    'images/bg/match.png': match
+};

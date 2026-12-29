@@ -7,13 +7,14 @@ Blow up the blocks, grab the power-ups and be the last wolf standing.
 
 **[Play it in your browser](https://kluceka1982.github.io/knallermann/)**
 
-_The first playable version is on its way. Until then this link stays empty._
-
 ## Ways to play
 
 - **Quick match:** up to four players on one screen. Bots can fill the empty seats.
 - **Online:** open a room and give your friends the code. Several players can share one computer here too.
 - **Tournament:** 2 to 12 people, with heats, a final, an award ceremony and high scores.
+
+Online play needs no game server: the browsers connect directly over WebRTC and find each other through the free public [PeerJS](https://peerjs.com) server.
+The browser that opened the room runs it, so keep that tab open. Very strict networks may block the connection.
 
 ## What makes it different
 

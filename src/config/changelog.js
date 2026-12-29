@@ -1,0 +1,23 @@
+/**
+ * What is new, in the voice of the den. The main menu shows it under DEN NEWS.
+ * Newest version first. CHANGELOG.md in the repository lists the same versions.
+ *
+ * Lines are at most 66 characters, because the pixel font doesn't wrap.
+ */
+export const CHANGELOG = [
+    {
+        version: '0.1.0',
+        date: '2026-12-29',
+        title: 'FIRST HOWL',
+        lines: [
+            'THE PACK CRAWLS OUT OF THE DEN. IT BROUGHT BOMBS.',
+            'FOUR WOLVES, FOUR BOMBS: THEY BOUNCE, HUNT, STICK AND ROLL.',
+            'KNOCKED OUT? HAUNT YOUR KILLER, CATCH IT AND LIVE AGAIN.',
+            'LIGHT FOUR BOMBS IN ONE CHAIN AND HALF THE ARENA GOES KNALL.',
+            'ICE, CONVEYORS, BLACKOUTS: THE ARENA NEVER SITS STILL.',
+            'TWELVE LEVELS IN SIX LANDS, SIXTEEN THINGS TO SNIFF OUT.',
+            'TOURNAMENTS FOR UP TO TWELVE, WITH A CUP AND A CEREMONY.',
+            'SHARE ONE SCREEN, OR HOWL ACROSS THE INTERNET WITH A CODE.'
+        ]
+    }
+];
