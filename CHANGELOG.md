@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Finer pixel art everywhere: more than twice as many pixels in the same space
+- Characters, ghosts, bombs, blasts, power-ups, arenas and lettering are redrawn with more detail
+- Every text size has its own finely drawn letters
+- The picture stays even in windows of any size, not only in full HD
+
 ## 0.6.0
 
 - New loading screen: the pack walks home through the snow while pictures, sounds and music load

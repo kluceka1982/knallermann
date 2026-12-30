@@ -1,4 +1,6 @@
-/** All shader code. Everything snaps to the 640 x 360 art pixels, so light looks drawn too. */
+import { DENSITY } from '../view/density.js';
+
+/** All shader code. It counts in units, but everything snaps to the pixels of the art, so light looks drawn too. */
 
 export const MAX_LIGHTS = 24;
 export const MAX_WAVES = 4;
@@ -11,6 +13,11 @@ varying vec2 outTexCoord;
 
 /** A 4 x 4 pattern from 0 to 1, for steps which mix like in old games. */
 const DITHER = `
+const float DENSITY = ${DENSITY.toFixed(3)};
+vec2 snap (vec2 units)
+{
+    return (floor(units * DENSITY) + 0.5) / DENSITY;
+}
 float bayer (vec2 p)
 {
     vec2 a = mod(floor(p), 2.0);
@@ -37,7 +44,7 @@ uniform vec4 uArea;
 ${DITHER}
 void main ()
 {
-    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * vec2(640.0, 360.0)) + 0.5;
+    vec2 p = snap(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * vec2(640.0, 360.0));
     bool inside = p.x > uArea.x && p.y > uArea.y && p.x < uArea.z && p.y < uArea.w;
     vec3 light = vec3(0.0);
 
@@ -49,7 +56,7 @@ void main ()
         light += uColors[i].rgb * d * d * (3.0 - 2.0 * d);
     }
 
-    light = floor(light * 14.0 + bayer(p)) / 14.0;
+    light = floor(light * 14.0 + bayer(p * DENSITY)) / 14.0;
     gl_FragColor = vec4(((inside ? uAmbient : vec3(1.0)) + light * (inside ? 1.0 : 0.6)) * 0.5, 1.0);
 }`;
 
@@ -130,7 +137,7 @@ uniform vec2 uSize;
 ${DITHER}
 void main ()
 {
-    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uSize);
+    vec2 p = snap(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uSize);
     vec3 sum = vec3(0.0);
 
     for (int i = 0; i < 3; i++)
@@ -147,7 +154,7 @@ void main ()
 
     //  Fades out before the moon and the cliff on the right
     float side = 1.0 - smoothstep(0.7, 0.8, outTexCoord.x);
-    sum = floor(sum * 9.0 * side + bayer(p)) / 9.0;
+    sum = floor(sum * 9.0 * side + bayer(p * DENSITY)) / 9.0;
     gl_FragColor = vec4(sum * 0.6, 0.0);
 }`;
 
@@ -159,13 +166,13 @@ uniform float uMood;
 ${DITHER}
 float spark (vec2 p, float rare)
 {
-    float h = hash(p);
+    float h = hash(floor(p * DENSITY));
     float beat = sin(uTime * (1.0 + h * 2.0) + h * 40.0);
-    return step(rare, h) * smoothstep(0.6, 1.0, beat);
+    return step(1.0 - (1.0 - rare) / 1.5, h) * smoothstep(0.6, 1.0, beat);
 }
 void main ()
 {
-    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uSize);
+    vec2 p = snap(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uSize);
     vec3 c = vec3(0.0);
     float t = uTime;
 
@@ -193,7 +200,7 @@ void main ()
     }
     else if (uMood < 4.5)
     {
-        float h = hash(p + 7.0);
+        float h = hash(floor(p * DENSITY) + 7.0);
         c = (0.5 + 0.5 * cos(6.28 * (h + vec3(0.0, 0.33, 0.67)))) * spark(p, 0.9945) * 0.8;
     }
     else
@@ -203,7 +210,7 @@ void main ()
         c = vec3(0.16, 0.85, 0.65) * max(0.0, a) * 0.30 + vec3(0.54, 0.36, 0.9) * max(0.0, b) * 0.30 + vec3(1.0) * spark(p, 0.9965) * 0.9;
     }
 
-    gl_FragColor = vec4(floor(c * 12.0 + bayer(p)) / 12.0, 0.0);
+    gl_FragColor = vec4(floor(c * 12.0 + bayer(p * DENSITY)) / 12.0, 0.0);
 }`;
 
 /** Two beams from the roof which meet at the winner. */
@@ -222,12 +229,12 @@ float beam (vec2 p, vec2 from, vec2 to)
 }
 void main ()
 {
-    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * vec2(640.0, 360.0));
+    vec2 p = snap(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * vec2(640.0, 360.0));
     vec2 aim = vec2(320.0, 215.0);
     vec2 sway = vec2(sin(uTime * 0.9) * 46.0, 0.0) * (1.0 - uPower);
     vec3 c = vec3(1.0, 0.80, 0.42) * beam(p, vec2(150.0, 36.0), aim + sway) + vec3(0.50, 0.82, 1.0) * beam(p, vec2(490.0, 36.0), aim - sway);
     float dust = 0.85 + 0.15 * sin(p.x * 0.11 + uTime) * sin(p.y * 0.09 - uTime * 0.7);
-    c = floor(c * dust * (0.16 + 0.16 * uPower) * 20.0 + bayer(p)) / 20.0;
+    c = floor(c * dust * (0.16 + 0.16 * uPower) * 20.0 + bayer(p * DENSITY)) / 20.0;
     gl_FragColor = vec4(c, 0.0);
 }`;
 
@@ -239,13 +246,13 @@ uniform vec2 uSize;
 ${DITHER}
 void main ()
 {
-    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uSize) - uSize * 0.5;
+    vec2 p = snap(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uSize) - uSize * 0.5;
     float r = length(p);
     float a = atan(p.y, p.x);
     float ray = smoothstep(0.1, 0.5, sin(a * 11.0 + uTime * 0.5)) + 0.5 * smoothstep(0.3, 0.7, sin(a * 7.0 - uTime * 0.8));
     float fade = smoothstep(62.0, 78.0, r) * (1.0 - smoothstep(100.0, uSize.y * 0.5, r));
     vec3 c = mix(vec3(1.0, 0.72, 0.2), vec3(1.0, 0.35, 0.5), 0.5 + 0.5 * sin(a * 3.0 + uTime));
-    c = floor(c * ray * fade * uPower * 0.34 * 14.0 + bayer(p + 512.0)) / 14.0;
+    c = floor(c * ray * fade * uPower * 0.34 * 14.0 + bayer((p + 512.0) * DENSITY)) / 14.0;
     gl_FragColor = vec4(c, 0.0);
 }`;
 
@@ -259,7 +266,7 @@ varying vec2 outTexCoord;
 void main ()
 {
     vec4 c = texture2D(uMainSampler, outTexCoord);
-    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * vec2(320.0, 96.0));
+    vec2 p = floor(vec2(outTexCoord.x, 1.0 - outTexCoord.y) * vec2(480.0, 144.0)) / 1.5;
     float warm = smoothstep(0.25, 0.7, c.r - c.b);
     float ember = 0.5 + 0.5 * sin(p.x * 0.08 + sin(p.y * 0.2 - uTime * 2.0) + uTime * 1.7);
     c.rgb += vec3(0.30, 0.10, 0.0) * warm * ember * smoothstep(38.0, 66.0, p.y) * c.a;

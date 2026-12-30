@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import { playSfx } from '../audio/sound.js';
 import { PARTICLE } from '../config/assets.js';
+import { DENSITY } from '../view/density.js';
 import { HEIGHT, PLAYER_COLORS, WIDTH, addText } from '../view/screen.js';
 
 const FLOOR = 292;
@@ -149,7 +150,7 @@ export function ceremonyStage (scene)
         playSfx(scene, 'bath');
 
         //  Only the part above the rim may be seen
-        bather.setCrop(0, 0, 32, 27);
+        bather.setCrop(0, 0, 32 * DENSITY, 27 * DENSITY);
         scene.tweens.add({
             targets: group, x: 466, duration: 1100, ease: 'Cubic.easeOut',
             //  One line below the others, and ending before the menu's cursor

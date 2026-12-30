@@ -1,5 +1,5 @@
 /** The award ceremony: a hall far too grand for four sooty wolves, and the guests who came anyway. */
-import { FONT_5X7 } from './font5x7.js';
+import { letter } from './lettering.js';
 import { paw, wolfHead } from './motifs.js';
 import { RAMP } from './palette.js';
 import { brightness, dither, mix, Pixels, sheet } from './pixels.js';
@@ -403,16 +403,8 @@ export const podium = () =>
 
         p.part(INK, (q) => q.ball(x + 40, nose, 12.4, 12.4, metal).oval(x + 40, nose, 9.4, 9.4, metal[0], true));
 
-        FONT_5X7[digit.charCodeAt(0) - 32].forEach((bits, cx) =>
-        {
-            for (let row = 0; row < 7; row++)
-            {
-                if (bits & (1 << row))
-                {
-                    p.rect(x + 35 + cx * 2, nose - 7 + row * 2, 2, 2, 0xffffff);
-                }
-            }
-        });
+        letter(p, digit, x + 33.3, nose - 6.6, () => metal[0], { size: 2 });
+        letter(p, digit, x + 32.6, nose - 7.3, (t) => (t < 0.55 ? 0xffffff : metal[3]), { size: 2 });
     });
 
     return p;
@@ -507,9 +499,9 @@ export const guests = sheet(8, 2, 24, 32, (p, kind, cheer) =>
     });
 
     //  Light from the stage along the upper edges
-    for (let x = 0; x < 24; x++)
+    for (let x = 0; x < p.width; x++)
     {
-        for (let y = 1; y < 30; y++)
+        for (let y = 1; y < p.height - 3; y++)
         {
             const c = p.get(x, y);
 

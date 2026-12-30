@@ -8,9 +8,10 @@
  * The loading screen (src/loading) shows how far it is.
  */
 import Phaser from 'phaser';
-import { EVENT_TILE, IMAGES, JINGLES, MUSIC, PLAYER_KEYS, SFX, SHEETS, powerupFrame } from '../config/assets.js';
+import { EVENT_TILE, FONTS, IMAGES, JINGLES, MUSIC, PLAYER_KEYS, SFX, SHEETS, powerupFrame } from '../config/assets.js';
 import { INTRO_ASSETS } from '../intro/assets.js';
 import { loading } from '../loading/LoadingScreen.js';
+import { DENSITY, applyDensity } from '../view/density.js';
 import { setupScreen } from '../view/screen.js';
 
 /** The longest wait for music, in milliseconds. */
@@ -29,13 +30,13 @@ export class BootScene extends Phaser.Scene
         setupScreen(this);
         this.load.setPath('assets/');
 
-        const images = { ...IMAGES, ...INTRO_ASSETS.images };
-        const sheets = { ...SHEETS, ...INTRO_ASSETS.sheets };
+        const images = { ...IMAGES, ...FONTS, ...INTRO_ASSETS.images };
+        const sheets = Object.entries(SHEETS).map(([ key, { file, w, h } ]) => [ key, { file, w: w * DENSITY, h: h * DENSITY } ]);
         const prefixed = (files, prefix) => Object.fromEntries(Object.entries(files).map(([ key, file ]) => [ `${prefix}-${key}`, file ]));
         const audio = { ...prefixed(SFX, 'sfx'), ...INTRO_ASSETS.audio };
 
         Object.entries(images).forEach(([ key, file ]) => this.load.image(key, file));
-        Object.entries(sheets).forEach(([ key, { file, w, h } ]) => this.load.spritesheet(key, file, { frameWidth: w, frameHeight: h }));
+        [ ...sheets, ...Object.entries(INTRO_ASSETS.sheets) ].forEach(([ key, { file, w, h } ]) => this.load.spritesheet(key, file, { frameWidth: w, frameHeight: h }));
         Object.entries(audio).forEach(([ key, file ]) => this.load.audio(key, file));
 
         this.load.on(Phaser.Loader.Events.PROGRESS, this.reportImages, this);
@@ -57,9 +58,21 @@ export class BootScene extends Phaser.Scene
             return;
         }
 
-        this.cache.bitmapFont.add('font', Phaser.GameObjects.RetroFont.Parse(this, {
-            image: 'font', width: 8, height: 8, charsPerRow: 16, chars: Phaser.GameObjects.RetroFont.TEXT_SET1
-        }));
+        [ ...Object.keys(IMAGES), ...Object.keys(SHEETS) ].filter((key) => this.textures.exists(key)).forEach((key) => applyDensity(this.textures.get(key)));
+
+        Object.keys(FONTS).forEach((key, i) =>
+        {
+            if (!this.textures.exists(key))
+            {
+                return;
+            }
+
+            const cell = 8 * DENSITY * (i + 1);
+
+            this.cache.bitmapFont.add(key, Phaser.GameObjects.RetroFont.Parse(this, {
+                image: key, width: cell, height: cell, charsPerRow: 16, chars: Phaser.GameObjects.RetroFont.TEXT_SET1
+            }));
+        });
 
         this.createAnimations();
         this.openGame();

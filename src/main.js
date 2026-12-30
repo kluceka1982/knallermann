@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { Devices } from './input/Devices.js';
 import { installFx } from './fx/index.js';
+import { keepPixelsEven } from './view/density.js';
 import { BootScene } from './scenes/BootScene.js';
 import { IntroScene } from './scenes/IntroScene.js';
 import { MatchScene } from './scenes/MatchScene.js';
@@ -40,6 +41,7 @@ const game = new Phaser.Game({
 });
 
 installFx(game);
+keepPixelsEven(game);
 
 if (import.meta.env.DEV)
 {

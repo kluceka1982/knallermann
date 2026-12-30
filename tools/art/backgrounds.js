@@ -1,5 +1,5 @@
 /** Full screens of 640 x 360: the menu's sky and the match. The world of the Winterwolf Den. */
-import { dither, mix, Pixels, random } from './pixels.js';
+import { DENSITY, dither, mix, Pixels, random } from './pixels.js';
 import { paw, snowOn } from './motifs.js';
 import { standingWolf } from './wolf.js';
 
@@ -138,23 +138,23 @@ function cliff (p)
         const x = 510 + next() * 130;
         const y = 186 + next() * 130;
 
-        for (let dx = -8; dx < 9; dx++)
+        for (let dx = -12; dx < 13; dx++)
         {
-            const n = Math.round(2.6 * (1 - (dx / 9) ** 2) + next() * 0.8);
+            const n = Math.round(3.9 * (1 - (dx / 13) ** 2) + next() * 1.2);
 
             for (let k = 0; k < n; k++)
             {
-                const at = [ Math.round(x + dx), Math.round(y + dx * 0.25 + k) ];
+                const at = [ Math.round(x * DENSITY + dx), Math.round(y * DENSITY + dx * 0.25 + k) ];
 
                 if (rock.get(...at) !== -1)
                 {
-                    rock.put(...at, k ? 0x4a74a8 : 0x9cc8ea);
+                    rock.put(...at, k > 1 ? 0x4a74a8 : k ? 0x7cb0dc : 0xb8dcf4);
                 }
             }
         }
     }
 
-    snowOn(rock, (x) => 5 + Math.round(Math.sin(x * 0.37) * 1.6 + Math.sin(x * 0.11) * 1.6), [ 0xecf8ff, 0x7cb0dc ]);
+    snowOn(rock, (x) => 7 + Math.round(Math.sin(x * 0.25) * 2.4 + Math.sin(x * 0.07) * 2.4 + Math.sin(x * 0.9)), [ 0xecf8ff, 0x7cb0dc ]);
 
     for (let x = 512; x < 640; x += 4 + Math.floor(next() * 5))
     {

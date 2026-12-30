@@ -23,7 +23,7 @@ const TIME = {
 };
 
 /** How fast the pack goes in at the end, in pixels per second. */
-const HURRY = 170;
+const HURRY = 255;
 
 class LoadingScreen
 {

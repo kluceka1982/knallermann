@@ -1,34 +1,32 @@
 /** Bombs, flames, the giant blast, light and particles. */
-import { dither, Pixels, random, sheet } from './pixels.js';
+import { dither, mix, Pixels, random, sheet } from './pixels.js';
 import { CAST, INK, RAMP } from './palette.js';
 
 // Bombs
 
-/** A short fuse with a spark which dances over four frames. */
+/** A braided fuse with a spark which dances over four frames. */
 function fuse (p, x, y, frame)
 {
-    p.part(INK, (q) => q.rect(x, y - 3, 1, 4, 0xd49c5c).rect(x + 1, y - 4, 1, 2, 0xd49c5c));
-
-    const [ sx, sy ] = [ x + 2, y - 5 ];
-
-    spark(p, sx, sy, frame);
+    p.part(INK, (q) => q.line(x + 0.4, y + 1, x + 0.8, y - 2, 1.4, 0xb87c44).line(x + 0.8, y - 2, x + 2, y - 3.6, 1.3, 0xd49c5c).dot(x, y - 0.6, 1, 1, 0xf4d09c).dot(x + 0.8, y - 1.8, 1, 1, 0xf4d09c).dot(x + 1.4, y - 3, 1, 1, 0xf4d09c));
+    spark(p, x + 2.4, y - 4.4, frame);
 }
+
+const burst = (x, y, points, outer, inner, turn) => Array.from({ length: points * 2 }, (_, i) =>
+{
+    const a = i / points * Math.PI + turn;
+    const r = i % 2 ? inner : outer;
+
+    return [ x + Math.cos(a) * r, y + Math.sin(a) * r ];
+});
 
 function spark (p, x, y, frame)
 {
-    const reach = [ 1, 2, 1, 2 ][frame];
+    const big = [ 2.9, 3.6, 2.7, 3.8 ][frame];
 
-    if (frame % 2)
-    {
-        p.rect(x - reach, y, reach * 2 + 1, 1, 0xff8a2a).rect(x, y - reach, 1, reach * 2 + 1, 0xff8a2a);
-        p.rect(x - 1, y, 3, 1, 0xffe14a).rect(x, y - 1, 1, 3, 0xffe14a);
-    }
-    else
-    {
-        p.rect(x - 1, y - 1, 3, 3, 0xffe14a).rect(x - 2 + frame, y - 2, 1, 1, 0xff8a2a).rect(x + 2 - frame, y + 2, 1, 1, 0xff8a2a);
-    }
+    p.poly(burst(x, y, frame % 2 ? 4 : 5, big, 1.2, frame * 0.6), 0xff8a2a).poly(burst(x, y, frame % 2 ? 4 : 5, big * 0.66, 0.9, frame * 0.6), 0xffe14a).oval(x, y, 0.95, 0.95, 0xffffff);
 
-    p.rect(x, y, 1, 1, 0xffffff);
+    //  Two sparks have jumped off
+    p.dot(x + [ 2.4, -2.8, 1.4, 3 ][frame], y + [ -1.4, 0.6, 2.2, 0.8 ][frame], 1, 1, 0xffe14a).dot(x + [ -2.4, 2, -2.2, -1.8 ][frame], y + [ 1.6, 1.8, -0.8, -1.4 ][frame], 1, 1, 0xff8a2a);
 }
 
 /** Boing's bomb: a striped rubber ball on a spring. */
@@ -37,27 +35,41 @@ function bouncer (p, frame)
     const press = [ 0, 1, 2, 1 ][frame];
     const cy = 9.5 + press * 1.5;
 
-    fuse(p, 13, 5 + Math.round(press * 1.5), frame);
+    fuse(p, 13, 5.4 + press * 1.5, frame);
 
     //  The coil closes up when the ball comes down
     p.part(INK, (q) =>
     {
-        for (let y = 21, i = 0; y > cy + 3; y--, i++)
+        const top = cy + 5.4;
+        const turns = 3;
+        const gap = (21 - top) / turns;
+
+        //  The back of each turn is dark, the front runs across it
+        q.rect(8.6, top, 6.8, 21 - top, INK);
+
+        for (let i = 0; i < turns; i++)
         {
-            i % 2 ? q.rect(9, y, 6, 1, 0x55649c) : q.rect(7, y, 10, 1, 0xe2ebff);
+            const y = top + gap * i;
+
+            q.line(16, y + gap * 0.95, 8, y + gap * 0.3, 1, 0xa4b4e0).line(14.4, y + gap * 0.75, 10, y + gap * 0.42, 0.7, 0xffffff);
         }
+
+        q.rect(6.6, 21, 10.8, 1.3, 0x7484bc).rect(6.6, 21, 10.8, 0.7, 0xe2ebff);
     });
     p.part(CAST[0].ink, (q) =>
     {
-        q.ball(12, cy, 6 + press * 0.4, 5.9 - press * 0.3, RAMP.blue);
+        q.ball(12, cy, 6.2 + press * 0.4, 6 - press * 0.3, RAMP.blue);
         q.each(4, 2, 20, 20, (x, y) =>
         {
-            //  A white band around the ball, bent to look round
+            //  A white band around the ball, bent to look round, with two thin ones beside it
             const band = (y - cy) + (x - 12) * 0.45 - ((x - 12) / 6) ** 2 * 1.4;
+            const lit = x > 16 ? 0x8ca4d8 : x > 14 ? 0xc4d4f4 : 0xffffff;
 
-            return band > -1.6 && band < 2 ? (x > 15 ? 0xaebfe8 : 0xffffff) : null;
+            return band > -1.5 && band < 1.9 ? lit : (band > 2.8 && band < 3.4) || (band > -3.1 && band < -2.5) ? mix(lit, 0x2f5fd0, 0.35) : null;
         }, true);
-        q.rect(8, cy - 4, 2, 1, 0xffffff, true);
+        //  The snow wolf's paw as a seal
+        q.oval(11.4, cy + 0.5, 1.1, 0.9, 0x2f5fd0, true).dot(10.2, cy - 0.9, 1, 1, 0x2f5fd0, true).dot(11.2, cy - 1.3, 1, 1, 0x2f5fd0, true).dot(12.2, cy - 1.4, 1, 1, 0x2f5fd0, true);
+        q.line(8.2, cy - 3, 10, cy - 4.4, 1, 0xffffff, true).dot(7.4, cy - 1.6, 1, 1, 0xffffff, true);
     });
 }
 
@@ -66,17 +78,23 @@ function hunter (p, frame)
 {
     const r = [ 7.4, 7.8, 8.3, 7.8 ][frame];
     const step = frame % 2;
+    const look = [ 0, 0.4, 0, -0.4 ][frame];
 
-    p.part(INK, (q) => q.ball(8, 21 - step, 2.4, 1.6, RAMP.red).ball(16, 20 + step, 2.4, 1.6, RAMP.red));
-    fuse(p, 13, 6, frame);
+    p.part(INK, (q) => q.ball(8, 21 - step, 2.6, 1.7, RAMP.red).ball(16, 20 + step, 2.6, 1.7, RAMP.red).dot(6.6, 21.4 - step, 1, 1, 0xffe0c0, true).dot(8, 21.6 - step, 1, 1, 0xffe0c0, true).dot(15, 20.6 + step, 1, 1, 0xffe0c0, true).dot(16.6, 20.6 + step, 1, 1, 0xffe0c0, true));
+    fuse(p, 13, 6.4, frame);
+
+    //  Two horns
+    p.part(INK, (q) => q.poly([ [ 5, 9 ], [ 4.4, 3.6 ], [ 9, 6.6 ] ], 0xb82a3e).poly([ [ 19, 9 ], [ 19.8, 4 ], [ 15.4, 6.6 ] ], 0x7a1c3a));
     p.part(INK, (q) =>
     {
-        q.ball(12, 13, r, r - 0.4, [ 0x2a1226, 0x4c1a36, 0x7a2440, 0xd85a5a ]);
-        q.oval(13, 13, 4.5, 4, 0x2a1226, true).oval(13, 13, 3.6, 3.2, 0xfff294, true);
-        q.rect(13, 12, 2, 4, 0xe8332c).rect(14, 13, 1, 2, INK);
-        //  Brow and teeth
-        q.poly([ [ 7, 8 ], [ 18, 11 ], [ 18, 12.5 ], [ 7, 10.6 ] ], 0x2a1226, true);
-        q.rect(9, 18, 1, 1, 0xffffff, true).rect(12, 18, 1, 1, 0xffffff, true).rect(15, 18, 1, 1, 0xffffff, true);
+        q.ball(12, 13, r, r - 0.4, [ 0x2a1226, 0x4c1a36, 0x8a2844, 0xe06864 ]);
+        q.oval(13, 13, 4.9, 4.3, 0x1c0a1c, true).ball(13, 13, 4.1, 3.6, [ 0xd8a05c, 0xffe890, 0xfffbd8, 0xffffff ], true);
+        q.oval(13.6 + look, 13.4, 2.1, 2.5, 0xb01c24, true).oval(13.5 + look, 13.2, 1.7, 2.1, 0xff5a30, true).poly([ [ 13.6 + look, 11.2 ], [ 14.5 + look, 13.4 ], [ 13.6 + look, 15.6 ], [ 12.8 + look, 13.4 ] ], 0x1c0a1c).dot(12.4 + look, 12, 1, 1, 0xffffff);
+        q.dot(10, 13.4, 2, 1, 0xf08c70, true).dot(10.6, 14.4, 1, 1, 0xf08c70, true);
+        //  Brow, then a mouth full of teeth
+        q.poly([ [ 6.4, 7.8 ], [ 18.6, 11 ], [ 18.4, 12.6 ], [ 6.6, 10.4 ] ], 0x1c0a1c, true).line(7.4, 8.2, 13, 9.7, 0.7, 0x8a2844, true);
+        q.each(7, 16.6, 18, 20, (x, y) => (Math.abs(y - 18.3 + ((x - 12.4) / 5) ** 2 * 1.1) < 1.1 ? ((x * 1.5 | 0) % 3 ? 0xffffff : 0x1c0a1c) : Math.abs(y - 18.3 + ((x - 12.4) / 5) ** 2 * 1.1) < 1.6 ? 0x1c0a1c : null), true);
+        q.line(7, 10.6, 8.2, 8.6, 0.8, 0xffb4a4, true);
     });
 }
 
@@ -85,26 +103,39 @@ function sticky (p, frame)
 {
     const w = [ 0, 0.5, 1, 0.5 ][frame];
 
-    fuse(p, 13, 6, frame);
+    fuse(p, 13, 6.2, frame);
     p.part(INK, (q) => q.ball(12, 12.5, 7.4 + w * 0.5, 7.2 + w * 0.5, RAMP.iron));
     p.part(CAST[2].ink, (q) =>
     {
-        q.each(2, 4, 22, 22, (x, y) =>
+        q.each(2, 4, 22, 23, (x, y, ix, iy) =>
         {
             const inBall = Math.hypot(x - 12, y - 12.5) < 7.8;
-            const drip = 11 + Math.sin(x * 1.15 + 0.6) * 2.4 + w * 0.8;
+            const drip = 11 + Math.sin(x * 1.15 + 0.6) * 2.6 + Math.sin(x * 0.5) * 0.8 + w * 0.8;
             const cap = inBall && y < drip && y > 5;
-            const pool = ((x - 12) / (9 + w * 0.6)) ** 2 + ((y - 20) / 2.2) ** 2 < 1;
+            const pool = ((x - 12) / (9.2 + w * 0.6 + Math.sin(x * 1.7) * 0.2)) ** 2 + ((y - 20.2) / 2.3) ** 2 < 1;
 
             if (!cap && !pool)
             {
                 return null;
             }
 
-            return RAMP.green[pool && !cap ? (y < 19.4 ? 2 : 1) : x + y < 17 ? 3 : x + y < 25 ? 2 : 1];
+            if (cap)
+            {
+                const light = 1.05 - (x + y - 11) / 20 - (y > drip - 0.9 ? 0.3 : 0) + (y > drip - 2 && y < drip - 1.3 ? 0.25 : 0);
+                const at = Math.max(0, Math.min(2.99, light * 3));
+
+                return mix(RAMP.green[Math.floor(at)], RAMP.green[Math.floor(at) + 1], dither(ix, iy, at % 1) ? 1 : 0.3);
+            }
+
+            return y < 18.9 ? 0xc8fa98 : y < 20 ? 0x5fd45f : y < 21.2 ? 0x3cb858 : 0x2a9450;
         });
+
+        //  Bubbles rise in the slime
+        [ [ 8, 9.4 - w, 0.9 ], [ 14.6, 8 + w * 0.6, 1.1 ], [ 5.4, 20, 0.8 + w * 0.3 ], [ 17.4, 20.4, 1 ] ].forEach(([ x, y, r ]) => q.oval(x, y, r, r, 0x2a9450, true).dot(x - 0.7, y - 0.7, 1, 1, 0xf0ffd0, true));
     });
-    p.rect(8, 8, 2, 1, 0xffffff).rect(8, 9, 1, 1, 0xffffff);
+    p.line(7.6, 9.6, 9.8, 7.4, 1.1, 0xffffff).dot(7, 11, 1, 1, 0xffffff);
+    //  Something has been stuck here for a while
+    p.line(14.2, 14.4, 16.6, 16, 0.8, 0xf4ecd8).dot(13.6, 13.8, 2, 2, 0xffffff).dot(16.6, 15.8, 2, 2, 0xffffff);
 }
 
 /** Rollo's bomb: a wheel with three arms, which shows that it spins. */
@@ -115,16 +146,29 @@ function roller (p, frame)
     p.part(INK, (q) =>
     {
         q.ball(12, 12, r, r, RAMP.yellow);
-        q.each(2, 2, 22, 22, (x, y) =>
+        q.each(2, 2, 22, 22, (x, y, ix, iy) =>
         {
             const d = Math.hypot(x - 12, y - 12);
-            const turn = ((Math.atan2(y - 12, x - 12) / (Math.PI * 2) + 1.08 + d * 0.015) * 3) % 1;
+            const angle = Math.atan2(y - 12, x - 12) / (Math.PI * 2);
+            const turn = ((angle + 1.08 + d * 0.015) * 3) % 1;
+            const lit = x + y < 21;
 
-            return d > r - 1.4 ? (x + y < 21 ? 0xa56a3a : 0x74432a) : turn < 0.4 ? (x + y < 22 ? 0x7a4a34 : 0x4a2820) : null;
+            if (d > r - 1.7)
+            {
+                //  A tyre with a tread, and a thin rim of steel
+                return d < r - 1.1 ? (lit ? 0xd8dcf0 : 0x8088ac) : ((angle + 1) * 18) % 1 < 0.3 ? 0x3a201c : lit ? 0x9c6238 : 0x64382a;
+            }
+
+            return turn < 0.4 ? (turn < 0.05 || turn > 0.35 ? 0x3a201c : (ix + iy) % 3 ? (lit ? 0x845038 : 0x54302a) : (lit ? 0x74442e : 0x4a2820)) : null;
         }, true);
-        q.oval(12, 12, 2.6, 2.6, INK, true).oval(12, 12, 1.6, 1.6, frame % 2 ? 0xffe14a : 0xff8a2a, true);
+        q.oval(12, 12, 3, 3, INK, true).oval(12, 12, 2.3, 2.3, 0x9098bc, true).oval(12, 12, 1.6, 1.6, frame % 2 ? 0xffe14a : 0xff8a2a, true).dot(11.2, 11.2, 1, 1, 0xffffff, true);
+
+        for (let i = 0; i < 3; i++)
+        {
+            q.dot(12 + Math.cos(i * 2.094 + 0.3) * 4.4, 12 + Math.sin(i * 2.094 + 0.3) * 4.4, 1, 1, 0xfff4c0, true);
+        }
     });
-    p.rect(8, 7, 2, 1, 0xffffff).rect(7, 8, 1, 1, 0xffffff);
+    p.line(7.4, 8.4, 9.4, 6.9, 1, 0xffffff);
     spark(p, 18, 4, frame);
 }
 
@@ -158,17 +202,21 @@ export function flame (level)
         const phase = frame % 2 ? 1 : -1;
 
         //  The edge waves, but always meets the tile border at the same height
-        const half = (x) => (base + Math.sin(x / 24 * Math.PI * 4) * wave * phase) * size;
+        const half = (x, lick) => (base + Math.sin(x / 24 * Math.PI * 4) * wave * phase + Math.sin(x / 24 * Math.PI * 12 + frame) * 0.5 * Math.sin(x / 24 * Math.PI) + lick) * size;
 
-        p.each(0, 0, 24, 24, (x, y) =>
+        p.each(0, 0, 24, 24, (x, y, ix, iy) =>
         {
-            const h = Math.abs(y - 12) / half(x);
-            const v = Math.abs(x - 12) / half(y);
+            //  Tongues of fire run outwards through the layers
+            const run = (along, across) => Math.sin(along * 0.9 - frame * 1.9 + Math.sin(across * 0.8 + frame) * 1.6) * 0.5 + Math.sin(along * 1.7 + across * 1.3 + frame * 2.3) * 0.3;
+            const h = Math.abs(y - 12) / half(x, 0);
+            const v = Math.abs(x - 12) / half(y, 0);
             let d = h;
+            let lick = run(x, y);
 
             if (row === 0)
             {
                 d = Math.min(h, v, Math.hypot(x - 12, y - 12) / ((base + 1.4) * size));
+                lick = run(Math.hypot(x - 12, y - 12), Math.atan2(y - 12, x - 12) * 4);
             }
             else if (row === 2)
             {
@@ -189,15 +237,30 @@ export function flame (level)
                 return null;
             }
 
+            //  Calm at the borders, so that the pieces join
+            const calm = Math.min(1, Math.min(x, 24 - x, row === 0 ? Math.min(y, 24 - y) : 99) / 4);
+            const inner = d + lick * 0.13 * calm * (d < 0.95 ? 1 : 0);
             let layer = 0;
 
-            while (layer < 4 && d < LAYERS[layer + 1])
+            while (layer < 4 && inner < LAYERS[layer + 1])
             {
                 layer++;
             }
 
-            return colors[Math.max(0, layer - cool)];
+            const c = colors[Math.max(0, layer - cool)];
+            const near = layer < 4 ? 1 - (inner - LAYERS[layer + 1]) / (LAYERS[layer] - LAYERS[layer + 1]) : 0;
+
+            return near > 0.55 && dither(ix, iy, (near - 0.55) * 1.3) ? mix(c, colors[Math.max(0, layer + 1 - cool)], 0.6) : c;
         });
+
+        //  Sparks within the fire
+        if (frame > 0 && frame < 4)
+        {
+            for (let i = 0; i < 4; i++)
+            {
+                p.dot(3 + (i * 7.3 + frame * 3.1) % 18, 12 + Math.sin(i * 2.1 + frame) * base * size * 0.62, 1, i % 2 + 1, colors[4], true);
+            }
+        }
     });
 }
 
@@ -208,12 +271,12 @@ export const knallermann = () =>
     const next = random(77);
 
     //  Every puff keeps its direction and gets its own delay
-    const puffs = Array.from({ length: 64 }, (_, i) =>
+    const puffs = Array.from({ length: 120 }, (_, i) =>
     {
         const angle = i * 2.39996 + next() * 0.4;
-        const reach = Math.sqrt((i + 0.5) / 64);
+        const reach = Math.sqrt((i + 0.5) / 120);
 
-        return { angle, reach, size: 15 + next() * 11, late: next() * 0.12 + reach * 0.16 };
+        return { angle, reach, size: 9 + next() * 12, late: next() * 0.12 + reach * 0.16 };
     }).sort((a, b) => b.reach - a.reach);
 
     const heat = [
@@ -318,17 +381,17 @@ export const light = () =>
 export const particles = () =>
 {
     const p = new Pixels(64, 8);
-    const key = { W: 0xffffff, Y: 0xffe14a, O: 0xff8a2a, R: 0xd8431c, L: 0xd49c5c, B: 0xa56a3a, D: 0x5c3424, y: 0xe5982a };
+    const at = (i) => p.view(i * 8, 0);
 
-    p.map(0, 0, [ '...Y....', '...Y....', '..YWY...', 'YYWWWYY.', '..YWY...', '...Y....', '...Y....' ], key);
-    p.map(8, 0, [ '', '', '..OOO...', '.OYYOR..', '.OYYOR..', '.OOORR..', '..RRR...' ], key);
-    p.map(24, 0, [ '', '.LLLL...', '.LBBBD..', '.LBBBBD.', '..BBBBD.', '...DDDD.' ], key);
-    p.map(32, 0, [ '', '....L...', '...LBD..', '..LBBD..', '..BBD...', '..DD....' ], key);
-    p.map(40, 0, [ '...Y....', '...Y....', '.YYWYY..', 'YYWWWYY.', '.YYWYY..', '..YYY...', '.YY.YY..', '.y...y..' ], key);
-    p.map(48, 0, [ '', '.WWWWW..', '.WWWWW..', '.WWWWW..', '.WWWWW..' ], key);
+    at(0).poly(burst(4, 4, 4, 4, 1.1, 0), 0xffe14a).oval(4, 4, 1.3, 1.3, 0xffffff);
+    at(1).oval(4, 4, 2.8, 2.8, 0xd8431c).oval(3.8, 3.8, 2.3, 2.3, 0xff8a2a).oval(3.6, 3.6, 1.4, 1.4, 0xffe14a).dot(3, 3, 1, 1, 0xffffff);
+    at(3).poly([ [ 1.3, 1.4 ], [ 5.4, 0.8 ], [ 7, 3.4 ], [ 6.4, 6.4 ], [ 3, 6.8 ], [ 1, 4.6 ] ], 0x5c3424).poly([ [ 1.3, 1.4 ], [ 5.4, 0.8 ], [ 6.2, 2.6 ], [ 5.4, 5.2 ], [ 2, 5.4 ], [ 1, 4.6 ] ], 0xa56a3a).line(1.8, 1.8, 5, 1.4, 0.8, 0xe8b880).dot(3.4, 3.6, 2, 1, 0x7c4a2c);
+    at(4).poly([ [ 4.6, 0.8 ], [ 6.6, 3 ], [ 4, 6.8 ], [ 1.6, 5 ] ], 0x5c3424).poly([ [ 4.6, 0.8 ], [ 5.4, 2.4 ], [ 3, 5.8 ], [ 1.6, 5 ] ], 0xb87c48).line(4.2, 1.6, 2.2, 4.6, 0.7, 0xf0c898);
+    at(5).poly(burst(4, 4.2, 5, 4.1, 1.8, -Math.PI / 2), 0xe5982a).poly(burst(3.9, 4, 5, 3.5, 1.5, -Math.PI / 2), 0xffe14a).oval(3.6, 3.6, 1, 1, 0xffffff);
+    at(6).poly([ [ 1.3, 2 ], [ 6, 1.3 ], [ 6.7, 5.4 ], [ 2, 6 ] ], 0xffffff).poly([ [ 1.6, 4.4 ], [ 6.5, 4 ], [ 6.7, 5.4 ], [ 2, 6 ] ], 0xc8d0e4);
 
     //  A pale puff which thins out at the rim, so that many of them don't hide the board
-    for (const [ r, alpha ] of [ [ 3.8, 0.16 ], [ 3, 0.3 ], [ 2, 0.45 ] ])
+    for (const [ r, alpha ] of [ [ 3.9, 0.12 ], [ 3.3, 0.2 ], [ 2.6, 0.32 ], [ 1.8, 0.45 ] ])
     {
         const puff = new Pixels(64, 8);
 

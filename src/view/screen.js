@@ -1,4 +1,4 @@
-/** The virtual screen: 640 x 360 art pixels, each shown as 3 x 3 real ones. */
+/** The virtual screen: 640 x 360 units, each shown as 3 x 3 real pixels. Pictures are finer, see density.js. */
 import Phaser from 'phaser';
 import { PARTICLE } from '../config/assets.js';
 
@@ -27,7 +27,9 @@ export function setupScreen (scene)
  */
 export function addText (scene, x, y, string, { size = 1, color = COLOR.white, origin = 0, shadow = COLOR.dark } = {})
 {
-    const text = scene.add.bitmapText(x, y, 'font', string, 8 * size).setTint(color);
+    //  Every size has a font of its own, so that big letters have no big pixels
+    const font = scene.cache.bitmapFont.exists(`font-${size}`) ? `font-${size}` : 'font';
+    const text = scene.add.bitmapText(x, y, font, string, 8 * size).setTint(color);
 
     text.setOrigin(...(Array.isArray(origin) ? origin : [ origin, origin ]));
 

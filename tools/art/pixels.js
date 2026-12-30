@@ -2,23 +2,39 @@
  * A small pixel canvas. All sprites are painted here first, because outlines and
  * shading need to read pixels back. studio.js then turns the result into a PNG with PixiJS.
  *
- * Coordinates are continuous: pixel (3, 5) covers 3..4 and 5..6, so a shape centred on
- * 16 is symmetrical in a 32 px frame. view() moves and scales the coordinate system, which
- * lets one drawing serve as a small sprite, a portrait and a large title figure.
+ * Drawings are measured in units of the virtual screen, 640 x 360. Every unit is DENSITY
+ * pixels of the picture wide, so a tile of 24 units is a picture of 36 pixels. Coordinates are
+ * continuous, and a shape centred on 16 is symmetrical in a frame of 32 units. view() moves and
+ * scales the coordinate system, which lets one drawing serve as a small sprite, a portrait and
+ * a large title figure.
+ *
+ * rect() follows the units, dot() is for details of exactly so many pixels.
  */
 const EMPTY = -1;
 
+/** Pixels of a picture per unit of the virtual screen. The same as in src/view/density.js. */
+export const DENSITY = 1.5;
+
 export class Pixels
 {
-    constructor (width, height)
+    /** @param {number} width in units. The fields width and height count pixels */
+    constructor (width, height, density = DENSITY)
     {
-        this.width = width;
-        this.height = height;
-        this.color = new Int32Array(width * height).fill(EMPTY);
-        this.alpha = new Float32Array(width * height).fill(1);
+        this.width = Math.round(width * density);
+        this.height = Math.round(height * density);
+        this.color = new Int32Array(this.width * this.height).fill(EMPTY);
+        this.alpha = new Float32Array(this.width * this.height).fill(1);
         this.ox = 0;
         this.oy = 0;
-        this.s = 1;
+        this.s = density;
+    }
+
+    /** An empty canvas of the same size with the same view. */
+    blank ()
+    {
+        const { ox, oy, s } = this;
+
+        return Object.assign(new Pixels(this.width, this.height, 1), { ox, oy, s });
     }
 
     /** The same pixels with a different origin and scale. */
@@ -102,6 +118,26 @@ export class Pixels
         return this;
     }
 
+    /** A detail of w x h pixels, whatever the scale, with its corner at a point in units. */
+    dot (x, y, w, h, color, clip = false)
+    {
+        const x0 = Math.round(this.ox + x * this.s);
+        const y0 = Math.round(this.oy + y * this.s);
+
+        for (let py = y0; py < y0 + h; py++)
+        {
+            for (let px = x0; px < x0 + w; px++)
+            {
+                if (!clip || this.get(px, py) !== EMPTY)
+                {
+                    this.put(px, py, color);
+                }
+            }
+        }
+
+        return this;
+    }
+
     oval (cx, cy, rx, ry, color, clip = false)
     {
         return this.each(cx - rx, cy - ry, cx + rx, cy + ry, (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 ? color : null, clip);
@@ -135,6 +171,39 @@ export class Pixels
             const c = mix(ramp[i], ramp[i + 1], at - i);
 
             return steps > ramp.length && d > 0.7 && nx * 0.5 + ny * 0.75 > 0.5 ? mix(c, 0x8cc0f4, 0.28) : c;
+        }, clip);
+    }
+
+    /** A ball of fur: strands in the shading, and tufts which fray its sides and its lower edge. */
+    fur (cx, cy, rx, ry, ramp, { tuft = 0.1, clip = false } = {})
+    {
+        const size = Math.min(rx, ry) * this.s;
+        const steps = size > 14 ? 12 : 9;
+        const spikes = Math.max(9, Math.round(size * 1.1));
+
+        return this.each(cx - rx * (1 + tuft), cy - ry, cx + rx * (1 + tuft), cy + ry * (1 + tuft), (x, y, ix, iy) =>
+        {
+            const nx = (x - cx) / rx;
+            const ny = (y - cy) / ry;
+            const saw = Math.atan2(ny, nx) / Math.PI / 2 * spikes + 100;
+            const low = Math.max(0, Math.min(1, ny + 0.5));
+            const d = Math.hypot(nx, ny) / (1 + tuft * low * (1 - Math.abs(saw % 1 - 0.5) * 2.6));
+
+            if (d > 1)
+            {
+                return null;
+            }
+
+            //  Every other strand is a little darker, and they bend outwards
+            const bend = Math.floor(ix + nx * (iy - (this.oy + cy * this.s)) * 0.5 + 500);
+            const strand = ((bend * 7 + (Math.floor(iy / 3) + bend) * 5) % 11) / 11 - 0.5;
+            const light = Math.sqrt(Math.max(0, 1 - d * d)) * 0.6 - nx * 0.45 - ny * 0.66 + strand * (size > 7 ? 0.2 : 0.1);
+            const step = Math.max(0, Math.min(steps - 1, Math.floor((light + 0.3) / 1.25 * steps)));
+            const at = step / (steps - 1) * (ramp.length - 1);
+            const i = Math.min(ramp.length - 2, Math.floor(at));
+            const c = mix(ramp[i], ramp[i + 1], at - i);
+
+            return d > 0.84 && nx * 0.5 + ny * 0.75 > 0.5 ? mix(c, 0x8cc0f4, 0.28) : c;
         }, clip);
     }
 
@@ -214,7 +283,7 @@ export class Pixels
     /** Draws one body part on its own layer, outlines it, and lays it on top. */
     part (color, draw)
     {
-        const layer = Object.assign(new Pixels(this.width, this.height), { ox: this.ox, oy: this.oy, s: this.s });
+        const layer = this.blank();
 
         draw(layer);
         layer.outline(color);
@@ -241,6 +310,12 @@ export class Pixels
         return this;
     }
 
+    /** Copies another canvas so that its corner lies at a point in units. */
+    place (source, x, y, alpha = null)
+    {
+        return this.stamp(source, Math.round(this.ox + x * this.s), Math.round(this.oy + y * this.s), alpha);
+    }
+
     /** Recolours every painted pixel. */
     recolor (change)
     {
@@ -255,10 +330,12 @@ export class Pixels
         return this;
     }
 
-    /** A copy squashed or stretched around a fixed point. */
-    squashed (sx, sy, ax, ay)
+    /** A copy squashed or stretched around a fixed point in units. */
+    squashed (sx, sy, x0, y0)
     {
-        const copy = new Pixels(this.width, this.height);
+        const copy = this.blank();
+        const ax = this.ox + x0 * this.s;
+        const ay = this.oy + y0 * this.s;
 
         for (let y = 0; y < this.height; y++)
         {
@@ -286,7 +363,7 @@ export function distanceToSegment (x, y, x0, y0, x1, y1)
     return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
 }
 
-/** Lays frames out as a sheet. draw(pixels, index) paints one frame, clipped to its cell. */
+/** Lays frames of w x h units out as a sheet. draw(pixels, column, row) paints one frame, clipped to its cell. */
 export function sheet (columns, rows, w, h, draw)
 {
     return () =>
@@ -298,7 +375,7 @@ export function sheet (columns, rows, w, h, draw)
             const cell = new Pixels(w, h);
 
             draw(cell, i % columns, Math.floor(i / columns));
-            result.stamp(cell, (i % columns) * w, Math.floor(i / columns) * h);
+            result.stamp(cell, (i % columns) * cell.width, Math.floor(i / columns) * cell.height);
         }
 
         return result;

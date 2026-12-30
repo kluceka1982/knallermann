@@ -1,8 +1,9 @@
 /** The title lettering: heavy blocks of glowing metal, snowed in, with a lit fuse. */
-import { dither, mix, Pixels } from './pixels.js';
+import { DENSITY, dither, mix, Pixels } from './pixels.js';
 
-const W = 320;
-const H = 96;
+/** The size in pixels. All distances below count pixels, except where the fuse is drawn. */
+const W = 480;
+const H = 144;
 
 /** Letters as solid shapes in a box 40 units high. `cut` shapes are holes. */
 const GLYPHS = {
@@ -54,20 +55,20 @@ function faceColor (t, x, y)
 
 export const logo = () =>
 {
-    const p = new Pixels(W, H);
+    const p = new Pixels(320, 96);
     const word = [ ...'KNALLERMANN' ];
     const gap = 2.6;
     const total = word.reduce((sum, c) => sum + GLYPHS[c].w, 0) + gap * (word.length - 1);
-    const scale = 303 / total;
+    const scale = 454 / total;
 
     //  The word bulges at both ends, as if it were blown towards the viewer
-    const top = (x) => 25 - ((x - 160) / 160) ** 2 * 13;
-    const bottom = (x) => 69 + ((x - 160) / 160) ** 2 * 7;
+    const top = (x) => 37.5 - ((x - 240) / 240) ** 2 * 19.5;
+    const bottom = (x) => 103.5 + ((x - 240) / 240) ** 2 * 10.5;
 
     //  Which letter covers a pixel, and how far down the letter it is
     const owner = new Int8Array(W * H).fill(-1);
     const depth = new Float32Array(W * H);
-    let left = 160 - total * scale / 2;
+    let left = 240 - total * scale / 2;
 
     word.forEach((char, n) =>
     {
@@ -108,11 +109,11 @@ export const logo = () =>
         return false;
     };
 
-    const DEEP = 8;
-    const all = (paint) => p.each(0, 0, W, H, (_x, _y, x, y) => paint(x, y));
+    const DEEP = 12;
+    const all = (paint) => p.each(0, 0, W / DENSITY, H / DENSITY, (_x, _y, x, y) => paint(x, y));
 
     //  Rim of ice around everything, then the dark outline, then the sides of the blocks
-    for (const [ r, color ] of [ [ 3, 0x5a9ad8 ], [ 2, 0x12082a ] ])
+    for (const [ r, color ] of [ [ 5, 0x3c70b4 ], [ 4, 0xa8dcf8 ], [ 3, 0x12082a ] ])
     {
         all((x, y) =>
         {
@@ -137,14 +138,14 @@ export const logo = () =>
                 //  Lit where a side turns to the left, glowing towards the lower edge
                 const edge = at(x - 1, y - d) < 0;
 
-                return d < 2 ? 0x4a0c30 : edge ? 0xd84a3a : d > 6 ? 0xb02a3c : d > 4 ? 0x8a1c3c : 0x661438;
+                return d < 2 ? 0x4a0c30 : edge ? 0xe85a40 : d === DEEP ? 0xe0503c : mix(mix(0x5c1034, 0xb83040, (d - 2) / (DEEP - 2)), 0x2a0820, dither(x, y, 0.3 - d / DEEP * 0.3) ? 0.5 : 0);
             }
         }
 
         return null;
     });
 
-    //  Faces with a chiselled edge two pixels wide
+    //  Faces with a chiselled edge three pixels wide
     all((x, y) =>
     {
         const n = at(x, y);
@@ -172,16 +173,29 @@ export const logo = () =>
             return mix(c, 0xffffff, 0.4);
         }
 
-        return open(0, 2) || open(2, 0) ? mix(c, 0x7a1428, 0.35) : c;
+        if (open(0, 2) || open(2, 0))
+        {
+            return mix(c, 0x7a1428, 0.45);
+        }
+
+        if (open(0, -3) || open(-3, 0))
+        {
+            return mix(c, 0xffffff, 0.18);
+        }
+
+        //  Scratches and pits in the metal
+        const pit = ((x * 73856093 ^ y * 19349663) >>> 0) % 97;
+
+        return open(0, 3) || open(3, 0) ? mix(c, 0x7a1428, 0.2) : pit === 0 ? mix(c, 0x7a1428, 0.35) : pit === 1 ? mix(c, 0xffffff, 0.35) : c;
     });
 
     //  A streak of reflected light across the upper half
     all((x, y) =>
     {
         const v = at(x, y) < 0 ? 1 : depth[y * W + x];
-        const s = (x + y * 0.6) % 74;
+        const s = (x + y * 0.6) % 111;
 
-        return v > 0.08 && v < 0.5 && (s < 5 || (s > 8 && s < 10)) ? mix(p.get(x, y), 0xffffff, 0.5) : null;
+        return v > 0.08 && v < 0.5 && (s < 7 || (s > 11 && s < 14)) ? mix(p.get(x, y), 0xffffff, 0.5) : null;
     });
 
     //  Snow drifts on the shoulders of each letter: rounded heaps with a blue underside
@@ -200,18 +214,18 @@ export const logo = () =>
                 let l = 0;
                 let r = 0;
 
-                while (l < 9 && at(x - l - 1, y) === n) { l++; }
-                while (r < 9 && at(x + r + 1, y) === n) { r++; }
+                while (l < 13 && at(x - l - 1, y) === n) { l++; }
+                while (r < 13 && at(x + r + 1, y) === n) { r++; }
 
-                const swell = Math.min(1, (Math.min(l, r) + 1) / 4);
-                const up = Math.round(swell * (2.4 + Math.sin(x * 0.5 + n) * 0.8));
-                const down = Math.round(1 + swell * (2 + Math.sin(x * 0.8 + n * 2) * 1.6));
+                const swell = Math.min(1, (Math.min(l, r) + 1) / 6);
+                const up = Math.round(swell * (3.6 + Math.sin(x * 0.33 + n) * 1.2 + Math.sin(x * 0.9) * 0.5));
+                const down = Math.round(1.5 + swell * (3.4 + Math.sin(x * 0.53 + n * 2) * 2.4 + Math.sin(x * 0.21) * 1.2));
 
                 p.put(x, y - up - 1, 0x12082a);
 
                 for (let i = -up; i < down; i++)
                 {
-                    p.put(x, y + i, i === down - 1 ? 0x6aa4dc : i === down - 2 ? 0xb8defa : i === -up ? 0xffffff : 0xeef8ff);
+                    p.put(x, y + i, i === down - 1 ? 0x5c98d4 : i === down - 2 ? 0x9cccf0 : i === down - 3 ? 0xd0eafc : i < -up + 2 ? 0xffffff : (x * 7 + i * 13) % 11 === 0 ? 0xdceefa : 0xf4fbff);
                 }
             }
         }
@@ -231,10 +245,11 @@ export const logo = () =>
         {
             const t = i / length;
 
-            if (t < 0.4)
+            if (t < 0.6)
             {
-                p.put(x - 1, y + i, 0xecf8ff);
-                p.put(x + 1, y + i, 0x5a9ad8);
+                p.put(x - 1, y + i, 0xf4fdff);
+                p.put(x + 1, y + i, t < 0.3 ? 0x8cc4ec : 0x5a9ad8);
+                t < 0.25 && p.put(x + 2, y + i, 0x5a9ad8);
             }
 
             p.put(x, y + i, t < 0.75 ? 0xa8dcf8 : 0xffffff);
@@ -242,16 +257,17 @@ export const logo = () =>
     };
 
     [ [ 14, 9 ], [ 22, 6 ], [ 47, 8 ], [ 68, 6 ], [ 84, 9 ], [ 113, 7 ], [ 121, 10 ], [ 142, 8 ], [ 164, 9 ], [ 171, 6 ], [ 196, 9 ], [ 219, 7 ], [ 236, 9 ], [ 262, 7 ], [ 287, 9 ], [ 306, 7 ] ]
-        .forEach(([ x, length ]) => hang(x, length));
+        .forEach(([ x, length ]) => hang(Math.round(x * 1.5), Math.round(length * 1.6)));
+    [ 33, 58, 101, 132, 153, 183, 208, 228, 250, 275, 296 ].forEach((x, i) => hang(Math.round(x * 1.5), 5 + i % 4 * 2));
 
     //  Glints
     for (const [ x, y, r ] of [ [ 13, 21, 3 ], [ 118, 33, 2 ], [ 207, 32, 3 ], [ 262, 31, 2 ] ])
     {
-        p.rect(x - r, y, r * 2 + 1, 1, 0xffffff).rect(x, y - r, 1, r * 2 + 1, 0xffffff);
+        p.dot(x - r, y, r * 3 + 1, 1, 0xffffff).dot(x, y - r, 1, r * 3 + 1, 0xffffff).dot(x - 0.67, y - 0.67, 3, 3, 0xffffff);
     }
 
     //  The fuse curls out of the last letter
-    p.part(0x12082a, (q) => q.line(299, 11, 301, 5, 2.4, 0x8a5430).line(301, 5, 308, 4, 2.4, 0xd49c5c));
+    p.part(0x12082a, (q) => q.line(299, 11, 301, 5, 2.6, 0x8a5430).line(301, 5, 308, 4, 2.6, 0xd49c5c).line(299.4, 9.6, 300.6, 6, 0.7, 0xd49c5c).line(302, 4.4, 307, 3.6, 0.7, 0xffe0a8));
     p.poly(Array.from({ length: 16 }, (_, i) =>
     {
         const a = i / 16 * Math.PI * 2 + 0.2;

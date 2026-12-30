@@ -22,11 +22,18 @@ export const IMAGES = {
     light: 'images/fx/light.png',
     emblem: 'images/ui/emblem.png',
     logo: 'images/ui/logo.png',
-    panel: 'images/ui/panel.png',
-    font: 'images/ui/font.png'
+    panel: 'images/ui/panel.png'
 };
 
-/** Sheets of same-sized frames: key -> file and frame size. */
+/** The font for text of size 1 to 4: key -> file. Its cells are 8 x 8 units times the size. */
+export const FONTS = {
+    font: 'images/ui/font.png',
+    'font-2': 'images/ui/font-2.png',
+    'font-3': 'images/ui/font-3.png',
+    'font-4': 'images/ui/font-4.png'
+};
+
+/** Sheets of same-sized frames: key -> file and frame size in units, see src/view/density.js. */
 export const SHEETS = {
     'menu-folk': { file: 'images/menu/folk.png', w: 40, h: 40 },
     'menu-avalanche': { file: 'images/menu/avalanche.png', w: 72, h: 72 },

@@ -7,7 +7,7 @@ const IRON = [ 0x1c1a34, 0x2e2d50, 0x4c5080, 0x98a2d0 ];
 /** Every pixel becomes a square of n x n, so the icon stays crisp in every size. */
 function enlarge (p, n)
 {
-    const big = new Pixels(p.width * n, p.height * n);
+    const big = new Pixels(p.width * n, p.height * n, 1);
 
     for (let y = 0; y < big.height; y++)
     {
@@ -62,7 +62,7 @@ function head (p, rim)
 /** A night tile with moon and northern lights. Without corners it fills the whole square. */
 function tile (size, { full = false, scale = 1 } = {})
 {
-    const p = new Pixels(size, size);
+    const p = new Pixels(size, size, 1);
     const v = p.view(0, 0, size / 64);
     const radius = 13;
 
@@ -99,7 +99,7 @@ function tile (size, { full = false, scale = 1 } = {})
 /** For the smallest sizes only the head, with a rim of ice so that it shows on dark tabs too. */
 const small = (size) =>
 {
-    const p = new Pixels(size, size);
+    const p = new Pixels(size, size, 1);
 
     head(p.view(0, 0, size / 62), 0xa8dcf8);
 
@@ -107,7 +107,7 @@ const small = (size) =>
 };
 
 /** 16 pixels are too few for shapes, so this one is set by hand. */
-const tiny = () => new Pixels(16, 16).map(0, 0, [
+const tiny = () => new Pixels(16, 16, 1).map(0, 0, [
     '.i.........i.oo.',
     'ibi.......iboyyo',
     'ibbi.....ibbowyo',

@@ -4,10 +4,10 @@
  */
 import { gradient } from './backgrounds.js';
 import { BOMBS } from './effects.js';
-import { FONT_5X7 } from './font5x7.js';
+import { write } from './lettering.js';
 import { paw, snowOn, wolfHead } from './motifs.js';
 import { INK, RAMP } from './palette.js';
-import { dither, mix, Pixels, random, sheet } from './pixels.js';
+import { DENSITY, dither, mix, Pixels, random, sheet } from './pixels.js';
 import { sittingWolf } from './wolf.js';
 
 const H = 360;
@@ -19,7 +19,7 @@ const STONE = [ 0x141c3c, 0x243658, 0x3c5880, 0x6484ac, 0x9cbcdc ];
 const SNOW = [ 0x4c84b8, 0x7cb0dc, 0xb4dcf4, 0xecf8ff, 0xffffff ];
 
 /** Repeats a drawing to the left and right, so the layer tiles. */
-const wrapped = (p, x, draw) => [ x - p.width, x, x + p.width ].forEach((at) => draw(p.view(at, 0)));
+const wrapped = (p, x, draw) => [ x - p.width / DENSITY, x, x + p.width / DENSITY ].forEach((at) => draw(p.view(at, 0)));
 
 const tone = (ramp, t, x, y, steps = 2) =>
 {
@@ -45,20 +45,6 @@ const noise = (x, y) =>
 
     return (speck(ix, iy) * (1 - u) + speck(ix + 1, iy) * u) * (1 - v) + (speck(ix, iy + 1) * (1 - u) + speck(ix + 1, iy + 1) * u) * v;
 };
-
-function write (p, text, x, y, color)
-{
-    [ ...text ].forEach((char, i) => FONT_5X7[char.charCodeAt(0) - 32].forEach((bits, cx) =>
-    {
-        for (let row = 0; row < 7; row++)
-        {
-            if (bits & (1 << row))
-            {
-                p.rect(x + i * 6 + cx, y + row, 1, 1, color);
-            }
-        }
-    }));
-}
 
 /** A fir with drooping boughs, needles and lumps of snow. */
 function pine (p, x, base, height, { dark, mid, light, snow, shade, trunk }, seed)
@@ -176,10 +162,10 @@ const crate = (p, x, base, s = 18) => p.part(INK, (q) =>
 /** Snow on everything drawn by draw, then the result goes onto the layer. */
 function snowed (p, depth, draw)
 {
-    const layer = new Pixels(p.width, p.height);
+    const layer = p.blank();
 
-    draw(layer.view(p.ox, p.oy, p.s));
-    snowOn(layer, (x) => Math.round(depth + Math.sin(x * 0.45) * depth * 0.25 + Math.sin(x * 0.17) * depth * 0.3), [ 0xf4fbff, 0x9ccced ]);
+    draw(layer);
+    snowOn(layer, (x) => Math.round((depth + Math.sin(x * 0.3) * depth * 0.25 + Math.sin(x * 0.11) * depth * 0.3) * DENSITY), [ 0xf4fbff, 0x9ccced ]);
     p.stamp(layer, 0, 0);
 }
 
@@ -419,9 +405,9 @@ export const menuNear = () =>
         });
 
         //  Somebody is at home
-        const guest = new Pixels(q.width, q.height);
+        const guest = q.blank();
 
-        sittingWolf(guest.view(q.ox, 0), 4, base, 0.36);
+        sittingWolf(guest, 4, base, 0.36);
         guest.recolor(() => 0x200c18);
         q.stamp(guest, 0, 0);
 
@@ -481,9 +467,9 @@ export const menuNear = () =>
         q.oval(-14, base, 8, 2.2, 0xffffff).oval(-14, base, 6.6, 1.5, 0x0e1c40);
         snowed(q, 1, (s) => s.part(0x2a4a80, (t) => t.each(26, base - 10, 52, base - 1, (x, y, ix, iy) => tone([ 0x4c8cc4, 0x9cd4f4, 0xe4fafF ], 0.6 - (x - 39) / 50 + ((x + y) % 7 < 1 ? 0.3 : 0), ix, iy))));
 
-        const ice = new Pixels(q.width, q.height);
+        const ice = q.blank();
 
-        sittingWolf(ice.view(q.ox, 0), 38, base - 10, 0.5);
+        sittingWolf(ice, 38, base - 10, 0.5);
         ice.recolor((c) => { const l = ((c >> 8) & 255) / 255; return mix(mix(0x3c80bc, 0xa8e4fc, Math.min(1, l * 1.8)), 0xffffff, Math.max(0, l * 1.7 - 0.7)); });
         ice.outline(0x24508c);
         q.stamp(ice, 0, 0);
@@ -639,7 +625,7 @@ export const menuNear = () =>
         const t = new Pixels(24, 24);
 
         BOMBS[id](t, 1);
-        p.stamp(t, x, 319);
+        p.place(t, x, 319);
     });
 
     return p;

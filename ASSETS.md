@@ -78,62 +78,70 @@ Cold outside, warm inside: a wolf pack lives in a snowy den and settles everythi
 
 ## Pixel rules
 
-- The picture is a **640 x 360 virtual screen shown at exactly 3x**, which is 1920 x 1080.
-  Draw at 1x. One PNG pixel is 3 x 3 screen pixels. Never export pre-scaled art.
+- The code counts in **units**. The virtual screen has 640 x 360 of them, and each is 3 x 3 screen
+  pixels at 1920 x 1080. Positions, tile sizes and hitboxes are all in units.
+- The pictures are finer: **1.5 PNG pixels per unit**, so one PNG pixel is 2 x 2 screen pixels and
+  a full screen is 960 x 540. `src/view/density.js` tells Phaser about it. Never enlarge old art to
+  get there, draw it at this size.
+- Only Phil's own logo files in `intro/` (bread, controller, glowish, name, tagline) stay at one
+  PNG pixel per unit.
+- `src/config/assets.js` lists frame sizes in units. The tables below give PNG pixels. Places
+  written as x and y are units.
+- `setCrop()` is the one Phaser call which counts PNG pixels, so multiply by `DENSITY` there.
 - Whole pixels only: no antialiasing, no gradients with partial alpha. Alpha is 0 or 255,
   except in `particles.png`, where smoke may be translucent.
 - Transparent PNG, no margin or spacing between frames. Frames run left to right, top to bottom.
 - Light comes from the top left. Outlines are dark and coloured, not pure black.
-- The arena is 17 x 13 tiles of 24 px (408 x 312). Its top left is at (116, 40) on the virtual screen.
+- The arena is 17 x 13 tiles of 24 units (408 x 312). Its top left is at (116, 40) on the virtual screen.
 
 ## Images (`assets/images/`)
 
 | File | Size | Frame | Contents |
 | --- | --- | --- | --- |
-| `tiles/garden.png`, `ice.png`, `factory.png`, `desert.png`, `candy.png`, `space.png` in `tiles/` | 192 x 48 | 24 x 24 | See "Tiles" |
-| `players/player1.png` to `player4.png` | 256 x 200 | 32 x 40 | See "Players" |
-| `players/ghosts.png` | 192 x 160 | 32 x 40 | One row per character. 0 to 3 floating (6 fps), 4 and 5 shouting "Boo". Faces right, flipped by code. Recognisable as its owner, may be translucent |
-| `tiles/decor.png` | 96 x 144 | 24 x 24 | Things lying on the floor: 4 per arena, one row per arena (garden, ice, factory, desert, candy, space). Loaded by `src/fx` |
-| `tiles/events.png` | 192 x 48 | 24 x 24 | Overlays for the changing arena, see "Arena events" |
-| `items/bombs.png` | 96 x 96 | 24 x 24 | One row per character, see "Characters". 4 frames, pulsing with a burning fuse, 8 fps |
-| `items/flame1.png` to `flame4.png` | 120 x 72 | 24 x 24 | See "Flame". One file per chain level, hotter and more colourful each time |
-| `items/powerups.png` | 192 x 96 | 24 x 24 | 16 power-ups. Rows 1 and 2: kinds 0 to 7, normal and shimmer frame. Rows 3 and 4: kinds 8 to 15, the same way. 4 fps |
-| `items/mine.png` | 48 x 24 | 24 x 24 | A flat mine on the floor, 2 frames, blinks slowly. Easy to overlook, but fair |
-| `fx/knallermann.png` | 1536 x 192 | 192 x 192 | The giant blast, 8 frames at 12 fps. Centred |
-| `fx/light.png` | 128 x 128 | | White disc on transparent with a dithered edge. Cuts light into the blackout |
-| `fx/particles.png` | 64 x 8 | 8 x 8 | spark, ember, smoke, debris A, debris B, star, confetti (white, tinted by code), dust |
-| `ui/portraits.png` | 128 x 96 | 32 x 32 | Columns: players 1 to 4. Rows: neutral, happy, knocked out |
-| `ui/icons.png` | 128 x 32 | 16 x 16 | bomb, fire, speed, keyboard, gamepad, bot, empty slot, trophy / ghost, ice, conveyor, blackout, gravity, chain, online, sound |
-| `ui/panel.png` | 24 x 24 | nine-slice | 8 px corners. Stretched middle, so keep edges plain |
-| `ui/font.png` | 128 x 48 | 8 x 8 | ASCII 32 to 126, 16 per row. White, tinted by code. Used at 1x, 2x and 3x |
-| `ui/logo.png` | 320 x 96 | | The word KNALLERMANN, transparent around it |
-| `ui/emblem.png` | 128 x 40 | | Emblem of the Winterwolf Den: wolf badge with the name beside it, transparent around it |
-| `ceremony/curtain.png` | 336 x 360 | | Left half of the curtain. The right half is mirrored |
-| `ceremony/eye.png` | 672 x 112 | 112 x 112 | The giant eye in the window: closed, two steps, open, looking left, looking right |
-| `ceremony/guests.png` | 192 x 64 | 24 x 32 | 8 guests from behind. Second row: paws up |
-| `ceremony/flyers.png` | 160 x 96 | 40 x 32 | Winged fish, sausage and bomb, one per row, 4 beats of the wings |
-| `ceremony/tub.png` | 96 x 32 | 48 x 32 | The bath for whoever comes fourth, 2 frames |
-| `ceremony/herald.png` | 96 x 48 | 48 x 48 | The trumpeter: waiting, blowing |
-| `ceremony/treasure.png` | 32 x 8 | 8 x 8 | Falls on the winner: coin, jewel, bone, fish |
+| `tiles/garden.png`, `ice.png`, `factory.png`, `desert.png`, `candy.png`, `space.png` in `tiles/` | 288 x 72 | 36 x 36 | See "Tiles" |
+| `players/player1.png` to `player4.png` | 384 x 300 | 48 x 60 | See "Players" |
+| `players/ghosts.png` | 288 x 240 | 48 x 60 | One row per character. 0 to 3 floating (6 fps), 4 and 5 shouting "Boo". Faces right, flipped by code. Recognisable as its owner, may be translucent |
+| `tiles/decor.png` | 144 x 216 | 36 x 36 | Things lying on the floor: 4 per arena, one row per arena (garden, ice, factory, desert, candy, space). Loaded by `src/fx` |
+| `tiles/events.png` | 288 x 72 | 36 x 36 | Overlays for the changing arena, see "Arena events" |
+| `items/bombs.png` | 144 x 144 | 36 x 36 | One row per character, see "Characters". 4 frames, pulsing with a burning fuse, 8 fps |
+| `items/flame1.png` to `flame4.png` | 180 x 108 | 36 x 36 | See "Flame". One file per chain level, hotter and more colourful each time |
+| `items/powerups.png` | 288 x 144 | 36 x 36 | 16 power-ups. Rows 1 and 2: kinds 0 to 7, normal and shimmer frame. Rows 3 and 4: kinds 8 to 15, the same way. 4 fps |
+| `items/mine.png` | 72 x 36 | 36 x 36 | A flat mine on the floor, 2 frames, blinks slowly. Easy to overlook, but fair |
+| `fx/knallermann.png` | 2304 x 288 | 288 x 288 | The giant blast, 8 frames at 12 fps. Centred |
+| `fx/light.png` | 192 x 192 | | White disc on transparent with a dithered edge. Cuts light into the blackout |
+| `fx/particles.png` | 96 x 12 | 12 x 12 | spark, ember, smoke, debris A, debris B, star, confetti (white, tinted by code), dust |
+| `ui/portraits.png` | 192 x 144 | 48 x 48 | Columns: players 1 to 4. Rows: neutral, happy, knocked out |
+| `ui/icons.png` | 192 x 48 | 24 x 24 | bomb, fire, speed, keyboard, gamepad, bot, empty slot, trophy / ghost, ice, conveyor, blackout, gravity, chain, online, sound |
+| `ui/panel.png` | 36 x 36 | nine-slice | 12 px corners. Stretched middle, so keep edges plain |
+| `ui/font.png`, `font-2.png`, `font-3.png`, `font-4.png` | 192 x 72 times 1 to 4 | 12 x 12 times 1 to 4 | ASCII 32 to 126, 16 per row. White with light shading, tinted by code. One file for each text size, so that big letters are drawn finely too |
+| `ui/logo.png` | 480 x 144 | | The word KNALLERMANN, transparent around it |
+| `ui/emblem.png` | 192 x 60 | | Emblem of the Winterwolf Den: wolf badge with the name beside it, transparent around it |
+| `ceremony/curtain.png` | 504 x 540 | | Left half of the curtain. The right half is mirrored |
+| `ceremony/eye.png` | 1008 x 168 | 168 x 168 | The giant eye in the window: closed, two steps, open, looking left, looking right |
+| `ceremony/guests.png` | 288 x 96 | 36 x 48 | 8 guests from behind. Second row: paws up |
+| `ceremony/flyers.png` | 240 x 144 | 60 x 48 | Winged fish, sausage and bomb, one per row, 4 beats of the wings |
+| `ceremony/tub.png` | 144 x 48 | 72 x 48 | The bath for whoever comes fourth, 2 frames |
+| `ceremony/herald.png` | 144 x 72 | 72 x 72 | The trumpeter: waiting, blowing |
+| `ceremony/treasure.png` | 48 x 12 | 12 x 12 | Falls on the winner: coin, jewel, bone, fish |
 | `app/icon-16.png` to `app/icon-512.png` | 16, 32, 48, 96, 192, 256, 512 | | Browser tab and installed web app: a bomb with wolf ears. 16 to 48 show only the head |
 | `app/maskable-192.png`, `app/maskable-512.png` | 192, 512 | | The same for systems which cut icons into a shape. Everything important stays inside the middle 80 % |
 | `app/apple-touch-180.png` | 180 x 180 | | Home screen of iPhone and iPad, without transparency |
 | `app/knallermann.ico` | 16, 32, 48, 256 | | Windows icon for a hand-made shortcut. Made from the PNG files by `node tools/art/make-ico.js` |
-| `ui/button.png` | 48 x 24 | 24 x 24 | Menu button, nine-slice with 8 px corners: normal, selected |
-| `ui/cursor.png` | 64 x 16 | 16 x 16 | Menu cursor: a small bomb with a burning fuse, 4 frames |
-| `ui/characters.png` | 256 x 160 | 64 x 80 | The four characters large and full of personality, for the lobby and the award ceremony. Columns: characters. Rows: two idle frames. Feet at (32, 76) |
-| `ui/podium.png` | 240 x 96 | | Winners' podium: three blocks of 80 px, second, first, third. Tops at y 32, 8 and 48 |
-| `ui/cup.png` | 192 x 48 | 48 x 48 | The tournament cup, 4 frames with a glint |
-| `ui/medals.png` | 72 x 24 | 24 x 24 | Gold, silver, bronze |
-| `ui/awards.png` | 144 x 24 | 24 x 24 | Special awards: most knockouts, longest chain, ghost revenge, blew themselves up, collector, survivor |
-| `bg/title.png` | 640 x 360 | | Main menu, back layer: sky, moon, and the wolf on its cliff. Also behind the lobby, tables and settings |
-| `bg/menu-far.png` | 640 x 360 | | Main menu, middle layer, scrolls slowly. Tiles seamlessly left to right, transparent sky |
-| `bg/menu-near.png` | 1280 x 360 | | Main menu, the village, scrolls faster. Tiles left to right, everything stands on y 340. Lights and people sit at fixed places in it, see `src/fx/menu.js` and `src/fx/menu-life.js` |
-| `bg/menu-front.png` | 640 x 360 | | Main menu, twigs and fence in front of everybody, scrolls fastest. Keep it below y 335 |
-| `menu/folk.png` | 160 x 320 | 40 x 40 | People of the village, one per row, 4 frames: cook, angler, smith, pup with snowball, bather, lookout, sliding penguin. Last row: puffs of smoke |
-| `menu/avalanche.png` | 576 x 72 | 72 x 72 | The giant snowball, one turn in 8 frames |
-| `bg/ceremony.png` | 640 x 360 | | Award ceremony stage, floor from y 270 down. The podium stands in the middle |
-| `bg/match.png` | 640 x 360 | | Behind the arena and the side panels |
+| `ui/button.png` | 72 x 36 | 36 x 36 | Menu button, nine-slice with 12 px corners: normal, selected |
+| `ui/cursor.png` | 96 x 24 | 24 x 24 | Menu cursor: a small bomb with a burning fuse, 4 frames |
+| `ui/characters.png` | 384 x 240 | 96 x 120 | The four characters large and full of personality, for the lobby and the award ceremony. Columns: characters. Rows: two idle frames. Feet at (32, 76) |
+| `ui/podium.png` | 360 x 144 | | Winners' podium: three blocks of 80 units, second, first, third. Tops at y 32, 8 and 48 |
+| `ui/cup.png` | 288 x 72 | 72 x 72 | The tournament cup, 4 frames with a glint |
+| `ui/medals.png` | 108 x 36 | 36 x 36 | Gold, silver, bronze |
+| `ui/awards.png` | 216 x 36 | 36 x 36 | Special awards: most knockouts, longest chain, ghost revenge, blew themselves up, collector, survivor |
+| `bg/title.png` | 960 x 540 | | Main menu, back layer: sky, moon, and the wolf on its cliff. Also behind the lobby, tables and settings |
+| `bg/menu-far.png` | 960 x 540 | | Main menu, middle layer, scrolls slowly. Tiles seamlessly left to right, transparent sky |
+| `bg/menu-near.png` | 1920 x 540 | | Main menu, the village, scrolls faster. Tiles left to right, everything stands on y 340. Lights and people sit at fixed places in it, see `src/fx/menu.js` and `src/fx/menu-life.js` |
+| `bg/menu-front.png` | 960 x 540 | | Main menu, twigs and fence in front of everybody, scrolls fastest. Keep it below y 335 |
+| `menu/folk.png` | 240 x 480 | 60 x 60 | People of the village, one per row, 4 frames: cook, angler, smith, pup with snowball, bather, lookout, sliding penguin. Last row: puffs of smoke |
+| `menu/avalanche.png` | 864 x 108 | 108 x 108 | The giant snowball, one turn in 8 frames |
+| `bg/ceremony.png` | 960 x 540 | | Award ceremony stage, floor from y 270 down. The podium stands in the middle |
+| `bg/match.png` | 960 x 540 | | Behind the arena and the side panels |
 
 **Tiles.** Row 1: 0 floor A, 1 floor B (checkerboard), 2 floor A with a shadow along its top edge,
 3 floor B with the same, 4 pillar, 5 border wall top and bottom, 6 border wall left and right,

@@ -1,19 +1,20 @@
 /** The fuses of the intro: where they run, and how they look while they burn down. */
+import { PIXEL } from './assets.js';
 
-const ROPE = [ 0xa98250, 0x8a6638, 0x5e4429 ];
+const ROPE = [ 0xc79c64, 0xa98250, 0x8a6638, 0x5e4429 ];
 
 /** Colours of the glowing rest behind the spark, from fresh to cold. */
 const GLOW = [ 0xffffff, 0xffe98a, 0xffb52e, 0xff7a1f, 0xd43a24, 0x7a2430, 0x3a1a28 ];
 
-/** Samples a curve (0 to 1 -> [x, y]) into neighbouring whole pixels, without doubles. */
-export function tracePixels (curve, steps = 2000)
+/** Samples a curve (0 to 1 -> [x, y]) into neighbouring fine pixels, without doubles. */
+export function tracePixels (curve, steps = 3000)
 {
     const pixels = [];
     let last = null;
 
     for (let i = 0; i <= steps; i++)
     {
-        const [ x, y ] = curve(i / steps).map(Math.round);
+        const [ x, y ] = curve(i / steps).map((value) => Math.round(value / PIXEL) * PIXEL);
 
         if (!last || last.x !== x || last.y !== y)
         {
@@ -75,14 +76,14 @@ export function logoFuse (ring, cable)
  * @param burnt how many of its pixels have burnt already
  * @param tail how many pixels behind the spark still glow
  */
-export function drawFuse (graphics, pixels, burnt, tail = 90)
+export function drawFuse (graphics, pixels, burnt, tail = 135)
 {
     pixels.forEach(({ x, y }, i) =>
     {
         if (i >= burnt)
         {
-            //  A twisted rope, two pixels thick
-            graphics.fillStyle(ROPE[Math.floor(i / 2) % ROPE.length]).fillRect(x, y, 2, 2);
+            //  A twisted rope, three pixels thick
+            graphics.fillStyle(ROPE[Math.floor(i / 2) % ROPE.length]).fillRect(x, y, PIXEL * 3, PIXEL * 3);
 
             return;
         }
@@ -91,7 +92,7 @@ export function drawFuse (graphics, pixels, burnt, tail = 90)
 
         if (age < 1)
         {
-            graphics.fillStyle(GLOW[Math.floor(age * GLOW.length)]).fillRect(x, y, 1, 1);
+            graphics.fillStyle(GLOW[Math.floor(age * GLOW.length)]).fillRect(x, y, PIXEL * 2, PIXEL * 2);
         }
     });
 }
@@ -102,5 +103,5 @@ export function drawAfterglow (graphics, pixels, heat)
     const step = Math.min(GLOW.length - 1, Math.floor((1 - heat) * GLOW.length));
 
     graphics.fillStyle(GLOW[step]);
-    pixels.forEach(({ x, y }) => graphics.fillRect(x, y, 2, 2));
+    pixels.forEach(({ x, y }) => graphics.fillRect(x, y, PIXEL * 3, PIXEL * 3));
 }

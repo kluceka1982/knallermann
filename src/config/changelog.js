@@ -6,6 +6,17 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.7.0',
+        date: '2026-12-30',
+        title: 'FINER FUR',
+        lines: [
+            'THE PACK HAS MORE THAN TWICE THE PIXELS. EACH ONE WAS COMBED.',
+            'BOMBS GREW TEETH, HORNS, AND BUBBLES.',
+            'EVERY ARENA WAS SWEPT, SNOWED ON, AND DRAWN AGAIN.',
+            'LETTERS NO LONGER HAVE CORNERS YOU CAN TRIP OVER.'
+        ]
+    },
+    {
         version: '0.6.0',
         date: '2026-12-30',
         title: 'THE WAY HOME',

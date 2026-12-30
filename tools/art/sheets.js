@@ -8,7 +8,7 @@ import { bombs, flame, knallermann, light, particles } from './effects.js';
 import { awards, cup, medals, mine, powerups } from './items.js';
 import { logo } from './logo.js';
 import { decor, events, THEMES, tiles } from './tiles.js';
-import { button, characters, cursor, emblem, font, icons, panel } from './ui.js';
+import { button, characters, cursor, emblem, fonts, icons, panel } from './ui.js';
 
 const FOUR = [ 0, 1, 2, 3 ];
 
@@ -32,7 +32,7 @@ export const sheets = {
     'images/ui/portraits.png': portraits,
     'images/ui/icons.png': icons,
     'images/ui/panel.png': panel,
-    'images/ui/font.png': font,
+    ...Object.fromEntries(fonts.map((draw, i) => [ `images/ui/font${i ? `-${i + 1}` : ''}.png`, draw ])),
     'images/ui/logo.png': logo,
     'images/ui/emblem.png': emblem,
     'images/ui/button.png': button,

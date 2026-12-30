@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { playSfx } from '../audio/sound.js';
 import { PARTICLE } from '../config/assets.js';
+import { PIXEL } from '../intro/assets.js';
 import { drawBlastWipe } from '../intro/blastWipe.js';
 import { drawSnow } from '../intro/snow.js';
 import { bombFuse, drawAfterglow, drawFuse, logoFuse } from '../intro/fuse.js';
-import { setupScreen } from '../view/screen.js';
+import { addText, setupScreen } from '../view/screen.js';
 
 const WIDTH = 640;
 const HEIGHT = 360;
@@ -84,14 +85,14 @@ export class IntroScene extends Phaser.Scene
         setupScreen(this);
         this.cameras.main.setBackgroundColor(0x000000);
 
-        this.night = this.add.image(0, 0, 'intro-night').setOrigin(0).setDepth(-2);
-        this.aurora = this.add.tileSprite(0, 0, WIDTH, 120, 'intro-aurora').setOrigin(0).setDepth(-2);
+        this.night = this.addFine(0, 0, 'intro-night').setOrigin(0).setDepth(-2);
+        this.aurora = this.add.tileSprite(0, 0, WIDTH, 120, 'intro-aurora').setTileScale(PIXEL).setOrigin(0).setDepth(-2);
 
         this.createStart();
         this.createLogo();
         this.snow = this.add.graphics();
 
-        this.sparkImage = this.add.sprite(0, 0, 'intro-spark', 0).setDepth(6).setVisible(false);
+        this.sparkImage = this.add.sprite(0, 0, 'intro-spark', 0).setScale(PIXEL).setDepth(6).setVisible(false);
         this.createParticles();
         //  Larger than the screen, so that no edge shows while the camera shakes
         this.flash = this.add.rectangle(-48, -48, WIDTH + 96, HEIGHT + 96, 0xffe9b0).setOrigin(0).setDepth(9).setAlpha(0);
@@ -107,16 +108,21 @@ export class IntroScene extends Phaser.Scene
         });
     }
 
+    /** A picture with fine pixels. Phil's own logo has none, so it stays as it is. */
+    addFine (x, y, key)
+    {
+        return this.add.image(x, y, key).setScale(PIXEL);
+    }
+
     createStart ()
     {
         const heading = 'LIGHT THE FUSE';
         const headingY = 40;
-        const text = (y, value, scale, color) => this.add.bitmapText(CENTER, y, 'font', value)
-            .setOrigin(0.5, 0).setScale(scale).setTint(color);
+        const text = (y, value, size, color) => addText(this, CENTER, y, value, { size, color, origin: [ 0.5, 0 ], shadow: false });
 
-        this.startHalo = this.add.image(BOMB.x, BOMB.y, 'intro-halo').setTint(0xff8a2a);
+        this.startHalo = this.addFine(BOMB.x, BOMB.y, 'intro-halo').setTint(0xff8a2a);
         this.startGraphics = this.add.graphics();
-        this.bomb = this.add.image(BOMB.x, BOMB.y, 'intro-bomb');
+        this.bomb = this.addFine(BOMB.x, BOMB.y, 'intro-bomb');
 
         //  The heading flickers in two colours, like the one in Biostorm
         this.ghostLeft = text(headingY, heading, 2, 0xd8431c);
@@ -127,12 +133,12 @@ export class IntroScene extends Phaser.Scene
 
         this.startFuse = bombFuse(BOMB.x, BOMB.y - 33);
 
-        this.paws = Array.from({ length: TRAIL.steps }, (_, i) => this.add.image(
+        this.paws = Array.from({ length: TRAIL.steps }, (_, i) => this.addFine(
             BOMB.x - 40 - (TRAIL.steps - i) * 15, BOMB.y + 62 - i * 2 + (i % 2) * 8, 'intro-paw'
         ).setTint(0x14244c).setAngle(90));
 
         this.startParts = this.add.container(0, 0, [
-            this.add.image(0, 0, 'intro-den').setOrigin(0), ...this.paws, this.startHalo, this.startGraphics, this.bomb,
+            this.addFine(0, 0, 'intro-den').setOrigin(0), ...this.paws, this.startHalo, this.startGraphics, this.bomb,
             this.ghostLeft, this.ghostRight, this.heading, this.prompt, this.hint
         ]);
     }
@@ -141,7 +147,7 @@ export class IntroScene extends Phaser.Scene
     {
         const { bread, controller, ring } = LOGO;
 
-        this.logoHalo = this.add.image(CENTER, ring.y + 6, 'intro-halo').setTint(0xc2602a);
+        this.logoHalo = this.addFine(CENTER, ring.y + 6, 'intro-halo').setTint(0xc2602a);
         this.logoGraphics = this.add.graphics();
         this.bread = this.add.image(bread.x, bread.y, 'intro-bread').setOrigin(0);
         this.breadFlash = this.add.image(bread.x, bread.y, 'intro-bread').setOrigin(0)
@@ -167,7 +173,8 @@ export class IntroScene extends Phaser.Scene
 
     createParticles ()
     {
-        const idle = { emitting: false };
+        //  8 units each, however fine the sheet is
+        const idle = { emitting: false, scale: 8 / this.textures.getFrame('particles', PARTICLE.SPARK).width };
 
         this.embers = this.add.particles(0, 0, 'particles', {
             ...idle,
@@ -227,7 +234,7 @@ export class IntroScene extends Phaser.Scene
         const visible = logo ? Clamp(this.stageTime / TIME.fadeIn, 0, 1) : 1;
 
         this.nightTime += seconds;
-        this.aurora.tilePositionX = Math.floor(this.nightTime * 5);
+        this.aurora.tilePositionX = Math.floor(this.nightTime * 5 / PIXEL);
         this.aurora.setAlpha(visible * (logo ? 0.3 : 0.65 + Math.sin(this.nightTime * 0.9) * 0.2));
         this.night.setAlpha(visible * (logo ? 0.6 : 1));
 
@@ -303,7 +310,7 @@ export class IntroScene extends Phaser.Scene
 
         const burnt = Math.floor(progress * this.startFuse.length);
 
-        drawFuse(graphics, this.startFuse, burnt, 25);
+        drawFuse(graphics, this.startFuse, burnt, 38);
 
         if (burning && !this.wipe)
         {

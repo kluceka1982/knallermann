@@ -5,6 +5,7 @@
  */
 import Phaser from 'phaser';
 import { PARTICLE } from '../config/assets.js';
+import { DENSITY } from '../view/density.js';
 import { HEIGHT, WIDTH } from '../view/screen.js';
 
 const GROUND = 344;
@@ -52,7 +53,7 @@ export function menuLife (scene)
         {
             const image = scene.add.image(0, who.y, 'menu-folk', who.row * 4).setOrigin(0, 1).setDepth(3);
 
-            return { ...who, image: who.crop ? image.setCrop(0, 0, 40, who.crop) : image };
+            return { ...who, image: who.crop ? image.setCrop(0, 0, 40 * DENSITY, who.crop * DENSITY) : image };
         });
 
         updates.push((time) => folk.forEach(({ image, x, row, steps, time: step }) =>
