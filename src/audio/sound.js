@@ -1,5 +1,6 @@
 /** Music and effects. Missing files are skipped, so the game also runs without any audio. */
 import Phaser from 'phaser';
+import loops from '../../assets/audio/music/loops.json';
 import { JINGLES, MUSIC } from '../config/assets.js';
 import { settings } from '../settings.js';
 
@@ -30,6 +31,27 @@ export function loadMusic (scene, name, done = () => {})
     scene.load.audio(key, file);
     scene.load.once(`${Phaser.Loader.Events.FILE_KEY_COMPLETE}audio-${key}`, done);
     scene.load.start();
+}
+
+/**
+ * Starts a looping track. The MP3 has a margin on both sides, and only the part between
+ * them repeats, see tools/audio/compress.mjs. A file whose length doesn't match
+ * loops.json was replaced by hand, and repeats as a whole.
+ */
+function startLoop (sound, name, config)
+{
+    const { margin, seconds: { [name]: seconds } } = loops;
+
+    //  Browsers which keep the silence of the MP3 format come out up to 0.06 s longer
+    if (seconds && Math.abs(sound.totalDuration - seconds - margin * 2) < 0.08)
+    {
+        sound.addMarker({ name: 'loop', start: margin, duration: seconds });
+        sound.play('loop', config);
+    }
+    else
+    {
+        sound.play(config);
+    }
 }
 
 const musicVolume = () => (settings.music / 10) ** 1.5 * 0.7;
@@ -68,9 +90,9 @@ export function playMusic (scene, key, config = {})
             return;
         }
 
-        const sound = scene.sound.add(cached, { loop: true, ...config, volume: musicVolume() });
+        const sound = scene.sound.add(cached);
 
-        sound.play();
+        startLoop(sound, key, { loop: true, ...config, volume: musicVolume() });
         current = { key: cached, sound };
     });
 }

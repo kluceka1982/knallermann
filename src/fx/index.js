@@ -1,13 +1,14 @@
 /**
  * Shader effects. They hook in from outside and only look at the game, so the
  * simulation and online matches never notice them. Without WebGL only the show of the
- * award ceremony (stage.js) runs.
+ * award ceremony (stage.js) and the life in the menu (menu-life.js) run.
  */
 import Phaser from 'phaser';
 import { settings } from '../settings.js';
 import { ceremonyFx } from './ceremony.js';
 import { matchFx } from './match.js';
 import { menuFx } from './menu.js';
+import { menuLife } from './menu-life.js';
 import { registerNodes } from './Screen.js';
 import { ceremonyStage } from './stage.js';
 
@@ -38,6 +39,7 @@ export function installFx (game)
     const start = () =>
     {
         hook(game, 'Ceremony', ceremonyStage, false);
+        hook(game, 'Menu', menuLife, false);
 
         if (game.renderer.type === Phaser.WEBGL)
         {

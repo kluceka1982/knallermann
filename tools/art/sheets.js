@@ -1,6 +1,7 @@
 /** Every image file and the function which paints it. Sizes and frame orders follow ASSETS.md. */
 import { appIcons } from './app-icons.js';
-import { match, menuFar, menuNear, title } from './backgrounds.js';
+import { match, title } from './backgrounds.js';
+import { avalanche, folk, menuFar, menuFront, menuNear } from './menu-scene.js';
 import { curtain, eye, flyers, guests, hall, herald, podium, treasure, tub } from './ceremony.js';
 import { ghosts, player, portraits } from './characters.js';
 import { bombs, flame, knallermann, light, particles } from './effects.js';
@@ -55,6 +56,9 @@ export const sheets = {
     'images/bg/title.png': title,
     'images/bg/menu-far.png': menuFar,
     'images/bg/menu-near.png': menuNear,
+    'images/bg/menu-front.png': menuFront,
+    'images/menu/folk.png': folk,
+    'images/menu/avalanche.png': avalanche,
     'images/bg/ceremony.png': hall,
     'images/bg/match.png': match
 };

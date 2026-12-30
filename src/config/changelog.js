@@ -6,6 +6,19 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.6.0',
+        date: '2026-12-30',
+        title: 'THE WAY HOME',
+        lines: [
+            'WHILE THE GAME LOADS, THE PACK WALKS HOME THROUGH THE SNOW.',
+            'LANTERNS LIGHT UP ALONG THE WAY. THE LOGO THAWS. SLOWLY.',
+            'THE WOLVES TUNE THEIR HOWLS BEFORE THE FIRST MATCH, NOT IN IT.',
+            'THE SONGS LOST NINE TENTHS OF THEIR WEIGHT. THE HOWLS ARE INTACT.',
+            'A NEW WOLF HOWLS OVER THE MENU, AND A VILLAGE HAS MOVED IN BELOW.',
+            'SOMETHING BIG AND ROUND CHASES THE PACK. OR IT IS PENGUINS.'
+        ]
+    },
+    {
         version: '0.5.1',
         date: '2026-12-29',
         title: 'NUMBERED FUR',

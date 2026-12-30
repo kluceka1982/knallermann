@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- New loading screen: the pack walks home through the snow while pictures, sounds and music load
+- Music loads before the first match instead of during it
+- The music files are about a tenth of their old size, so the first visit downloads much less
+- New howling wolf before the moon in the main menu, also on the curtain of the award ceremony
+- The bottom of the main menu is now a village with people, animals and new mountains
+- A giant snowball and sliding penguins chase the four across the menu
+
 ## 0.5.1
 
 - The main menu shows the version number

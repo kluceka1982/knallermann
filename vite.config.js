@@ -68,6 +68,9 @@ function assetWriter ()
     };
 }
 
+/** The game loads the small MP3s, so the big originals of the music stay at home. */
+const isOriginal = (file) => /[\\/]audio[\\/]music[\\/][^\\/]+\.wav$/.test(file);
+
 /** assets/ sits next to index.html, so a production build has to copy it. */
 function copyAssets ()
 {
@@ -82,7 +85,7 @@ function copyAssets ()
         },
         async closeBundle ()
         {
-            await cp(ASSETS, target, { recursive: true });
+            await cp(ASSETS, target, { recursive: true, filter: (file) => !isOriginal(file) });
         }
     };
 }

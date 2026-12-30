@@ -1,6 +1,6 @@
 {
   "name": "knallermann",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "description": "A four player, retro pixel art bomb game, on one shared screen or online.",
   "type": "module",
@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "music": "node tools/audio/compress.mjs",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

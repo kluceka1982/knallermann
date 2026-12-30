@@ -12,7 +12,7 @@ The key-to-file list the game uses is `src/config/assets.js`.
 | --- | --- |
 | `assets/images/**` except `intro/`, `tools/art/**` | Art thread |
 | `assets/audio/**` except `intro/`, `tools/audio/**` | Audio thread |
-| `src/scenes/IntroScene.js`, `src/intro/**`, `assets/images/intro/**`, `assets/audio/intro/**`, `tools/intro/**` | Intro thread |
+| `src/scenes/IntroScene.js`, `src/intro/**`, `src/start.js`, `src/loading/**`, `assets/images/intro/**`, `assets/audio/intro/**`, `tools/intro/**` | Intro thread |
 | `src/**`, `tests/**`, `index.html`, `vite.config.js`, `package.json`, this file | Game thread |
 
 All text in the game is English.
@@ -31,7 +31,7 @@ taken over from Biostorm. Never redraw or regenerate them.
   sheet with Pixi `Graphics` and saves it as PNG. Two WebGL renderers on one page would cost
   memory and frame time for nothing, and this way the art ends up as replaceable files.
 - **WebAudio** renders music and sound in `tools/audio/index.html`, through an
-  `OfflineAudioContext`, and saves WAV.
+  `OfflineAudioContext`, and saves WAV. `npm run music` then makes the MP3s for the game.
 
 ## Running the generators
 
@@ -126,9 +126,12 @@ Cold outside, warm inside: a wolf pack lives in a snowy den and settles everythi
 | `ui/cup.png` | 192 x 48 | 48 x 48 | The tournament cup, 4 frames with a glint |
 | `ui/medals.png` | 72 x 24 | 24 x 24 | Gold, silver, bronze |
 | `ui/awards.png` | 144 x 24 | 24 x 24 | Special awards: most knockouts, longest chain, ghost revenge, blew themselves up, collector, survivor |
-| `bg/title.png` | 640 x 360 | | Main menu, back layer: sky and glow. Also behind the lobby, tables and settings |
+| `bg/title.png` | 640 x 360 | | Main menu, back layer: sky, moon, and the wolf on its cliff. Also behind the lobby, tables and settings |
 | `bg/menu-far.png` | 640 x 360 | | Main menu, middle layer, scrolls slowly. Tiles seamlessly left to right, transparent sky |
-| `bg/menu-near.png` | 640 x 360 | | Main menu, front layer, scrolls faster. Same rules. Keep it in the lowest 110 px |
+| `bg/menu-near.png` | 1280 x 360 | | Main menu, the village, scrolls faster. Tiles left to right, everything stands on y 340. Lights and people sit at fixed places in it, see `src/fx/menu.js` and `src/fx/menu-life.js` |
+| `bg/menu-front.png` | 640 x 360 | | Main menu, twigs and fence in front of everybody, scrolls fastest. Keep it below y 335 |
+| `menu/folk.png` | 160 x 320 | 40 x 40 | People of the village, one per row, 4 frames: cook, angler, smith, pup with snowball, bather, lookout, sliding penguin. Last row: puffs of smoke |
+| `menu/avalanche.png` | 576 x 72 | 72 x 72 | The giant snowball, one turn in 8 frames |
 | `bg/ceremony.png` | 640 x 360 | | Award ceremony stage, floor from y 270 down. The podium stands in the middle |
 | `bg/match.png` | 640 x 360 | | Behind the arena and the side panels |
 
@@ -181,19 +184,30 @@ Music should sit around -16 dBFS RMS so that the effects cut through.
 Music loops must be seamless: the file is cut exactly at a bar line, and tails of the last
 notes are wrapped round to the start. Aim for 30 to 60 seconds each.
 
+Every track in `music/` exists twice. The WAV is the original. The game loads the MP3 made from
+it, a tenth of the size, and the published site ships only the MP3s.
+
+**Replacing a track:** overwrite the WAV, for example `music/title.wav`, then run
+`npm run music -- title`. Without a name it converts every track. It needs ffmpeg
+(`winget install Gyan.FFmpeg.Essentials`). Commit the WAV, the MP3 and `music/loops.json` together.
+
+The script puts a short margin on both sides of a looping MP3 and writes the exact loop length
+into `loops.json`, so the loop has no gap in any browser. An MP3 dropped in by hand also plays,
+but then the whole file repeats, usually with a tiny gap.
+
 | File in `music/` | Loops | Feel |
 | --- | --- | --- |
-| `title.wav` | yes | Catchy theme, medium tempo. Also plays in the lobby |
-| `garden.wav` | yes | Bouncy and cheerful |
-| `ice.wav` | yes | Cool, glassy, a little tense |
-| `factory.wav` | yes | Driving, mechanical |
-| `desert.wav` | yes | Mysterious, oriental-sounding scale, steady groove |
-| `candy.wav` | yes | Silly, sugar-rush, toy instruments |
-| `space.wav` | yes | Floating pads over a pulsing bass |
-| `hurry.wav` | yes | Fast and urgent, for sudden death. 15 to 30 s is enough |
-| `ceremony.wav` | yes | Proud and festive, for the award ceremony and high scores. 20 to 40 s |
-| `victory.wav` | no | Fanfare for the match winner, 3 to 6 s |
-| `draw.wav` | no | Short comic shrug, 1 to 3 s |
+| `title` | yes | Catchy theme, medium tempo. Also plays in the lobby |
+| `garden` | yes | Bouncy and cheerful |
+| `ice` | yes | Cool, glassy, a little tense |
+| `factory` | yes | Driving, mechanical |
+| `desert` | yes | Mysterious, oriental-sounding scale, steady groove |
+| `candy` | yes | Silly, sugar-rush, toy instruments |
+| `space` | yes | Floating pads over a pulsing bass |
+| `hurry` | yes | Fast and urgent, for sudden death. 15 to 30 s is enough |
+| `ceremony` | yes | Proud and festive, for the award ceremony and high scores. 20 to 40 s |
+| `victory` | no | Fanfare for the match winner, 3 to 6 s |
+| `draw` | no | Short comic shrug, 1 to 3 s |
 
 | File in `sfx/` | When | Length |
 | --- | --- | --- |

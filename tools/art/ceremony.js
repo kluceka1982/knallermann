@@ -1,8 +1,9 @@
 /** The award ceremony: a hall far too grand for four sooty wolves, and the guests who came anyway. */
 import { FONT_5X7 } from './font5x7.js';
-import { howlingWolf, paw, wolfHead } from './motifs.js';
+import { paw, wolfHead } from './motifs.js';
 import { RAMP } from './palette.js';
-import { dither, mix, Pixels, sheet } from './pixels.js';
+import { brightness, dither, mix, Pixels, sheet } from './pixels.js';
+import { standingWolf } from './wolf.js';
 
 const W = 640;
 const H = 360;
@@ -645,8 +646,11 @@ export const curtain = () =>
     });
 
     //  The house's animal, stitched in gold across the velvet
-    howlingWolf(p, 176, 236, 2, 0xc47a1e);
-    howlingWolf(p, 174, 234, 2, 0xffc832);
+    const wolf = new Pixels(336, 360);
+
+    standingWolf(wolf, 172, 250, 2);
+    wolf.recolor((c, x, y) => ramp(GOLD, 0.25 + brightness(c) * 1.5, x, y)).outline(0x5c2410);
+    p.stamp(wolf, 0, 0);
 
     for (let y = 40; y < 340; y += 60)
     {

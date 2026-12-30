@@ -1,57 +1,131 @@
-/** Loads everything, prepares the font and the animations, then hands over to the intro. */
+/**
+ * Loads everything, prepares the font and the animations, then hands over to the intro.
+ *
+ * 1. preload(): pictures and effects. The game waits for them.
+ * 2. create(): all the music, more than half of the download. The game waits for it only for a while.
+ *    Whatever is late goes on loading while the intro and the menu already run.
+ *
+ * The loading screen (src/loading) shows how far it is.
+ */
 import Phaser from 'phaser';
-import { EVENT_TILE, IMAGES, MUSIC, PLAYER_KEYS, SFX, SHEETS, powerupFrame } from '../config/assets.js';
+import { EVENT_TILE, IMAGES, JINGLES, MUSIC, PLAYER_KEYS, SFX, SHEETS, powerupFrame } from '../config/assets.js';
 import { INTRO_ASSETS } from '../intro/assets.js';
+import { loading } from '../loading/LoadingScreen.js';
 import { setupScreen } from '../view/screen.js';
+
+/** The longest wait for music, in milliseconds. */
+const MUSIC_WAIT = 12000;
 
 export class BootScene extends Phaser.Scene
 {
     constructor ()
     {
-        super('Boot');
+        //  A connection which hangs counts as failed after a minute
+        super({ key: 'Boot', loader: { timeout: 60000, maxRetries: 2 } });
     }
 
     preload ()
     {
         setupScreen(this);
-        this.showProgress();
         this.load.setPath('assets/');
 
         const images = { ...IMAGES, ...INTRO_ASSETS.images };
         const sheets = { ...SHEETS, ...INTRO_ASSETS.sheets };
         const prefixed = (files, prefix) => Object.fromEntries(Object.entries(files).map(([ key, file ]) => [ `${prefix}-${key}`, file ]));
-        const audio = { ...prefixed({ title: MUSIC.title }, 'music'), ...prefixed(SFX, 'sfx'), ...INTRO_ASSETS.audio };
+        const audio = { ...prefixed(SFX, 'sfx'), ...INTRO_ASSETS.audio };
 
         Object.entries(images).forEach(([ key, file ]) => this.load.image(key, file));
         Object.entries(sheets).forEach(([ key, { file, w, h } ]) => this.load.spritesheet(key, file, { frameWidth: w, frameHeight: h }));
         Object.entries(audio).forEach(([ key, file ]) => this.load.audio(key, file));
 
+        this.load.on(Phaser.Loader.Events.PROGRESS, this.reportImages, this);
         this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file) => console.warn(`Missing asset: ${file.src}`));
     }
 
-    showProgress ()
+    reportImages (value)
     {
-        const bar = this.add.graphics();
-
-        this.load.on(Phaser.Loader.Events.PROGRESS, (value) =>
-        {
-            bar.clear().fillStyle(0x2a2548).fillRect(220, 174, 200, 12).fillStyle(0xffd23f).fillRect(222, 176, 196 * value, 8);
-        });
+        loading.report('images', value);
     }
 
     create ()
     {
+        //  Nothing can be read without the font, so then the connection must be gone
+        if (!this.textures.exists('font'))
+        {
+            loading.fail();
+
+            return;
+        }
+
         this.cache.bitmapFont.add('font', Phaser.GameObjects.RetroFont.Parse(this, {
             image: 'font', width: 8, height: 8, charsPerRow: 16, chars: Phaser.GameObjects.RetroFont.TEXT_SET1
         }));
 
         this.createAnimations();
+        this.openGame();
+    }
 
+    async openGame ()
+    {
         //  ?room=ABCD and #invite=... are invite links. ?scene=Menu skips the intro while developing
         const query = new URLSearchParams(location.search);
-        const wanted = query.has('room') || location.hash.includes('invite=') ? 'Online' : query.get('scene');
+        const invited = query.has('room') || location.hash.includes('invite=');
+        const wanted = invited ? 'Online' : query.get('scene');
+        const direct = Boolean(this.scene.manager.keys[wanted]);
 
-        this.scene.start(this.scene.manager.keys[wanted] ? wanted : 'Intro');
+        if (direct && !invited)
+        {
+            await loading.finish({ instant: true });
+            this.scene.start(wanted);
+            loading.remove();
+
+            return;
+        }
+
+        const music = this.loadAllMusic();
+
+        //  With an invitation friends are waiting, so the music has to catch up later
+        if (!direct)
+        {
+            await Promise.race([ music, new Promise((resolve) => setTimeout(resolve, MUSIC_WAIT)) ]);
+        }
+
+        await loading.finish({ instant: direct });
+
+        //  This scene stays, unseen, until its loader is done
+        this.scene.setVisible(false);
+        this.scene.launch(direct ? wanted : 'Intro');
+        loading.remove();
+
+        await music;
+        this.scene.stop();
+    }
+
+    /** Loads the music and the jingles under the keys which src/audio/sound.js looks for. */
+    loadAllMusic ()
+    {
+        const { FILE_COMPLETE, FILE_PROGRESS, COMPLETE, PROGRESS } = Phaser.Loader.Events;
+        const tracks = Object.entries({ ...MUSIC, ...JINGLES });
+        const loaded = new Map();
+        const report = (key, value) =>
+        {
+            loaded.set(key, value);
+            loading.report('music', [ ...loaded.values() ].reduce((sum, part) => sum + part, 0) / tracks.length);
+        };
+
+        //  A track may take longer than a minute, because all of them share the connection
+        this.load.xhr.timeout = 0;
+        this.load.off(PROGRESS, this.reportImages, this);
+        this.load.on(FILE_PROGRESS, (file, value) => report(file.key, value * 0.9));
+        this.load.on(FILE_COMPLETE, (key) => report(key, 1));
+
+        tracks.forEach(([ name, file ]) => this.load.audio(`music-${name}`, file));
+
+        return new Promise((resolve) =>
+        {
+            this.load.once(COMPLETE, resolve);
+            this.load.start();
+        });
     }
 
     createAnimations ()

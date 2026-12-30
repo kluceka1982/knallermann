@@ -15,6 +15,7 @@ export const IMAGES = {
     'bg-title': 'images/bg/title.png',
     'bg-menu-far': 'images/bg/menu-far.png',
     'bg-menu-near': 'images/bg/menu-near.png',
+    'bg-menu-front': 'images/bg/menu-front.png',
     'bg-ceremony': 'images/bg/ceremony.png',
     podium: 'images/ui/podium.png',
     'bg-match': 'images/bg/match.png',
@@ -27,6 +28,8 @@ export const IMAGES = {
 
 /** Sheets of same-sized frames: key -> file and frame size. */
 export const SHEETS = {
+    'menu-folk': { file: 'images/menu/folk.png', w: 40, h: 40 },
+    'menu-avalanche': { file: 'images/menu/avalanche.png', w: 72, h: 72 },
     ...Object.fromEntries(ARENAS.map((name) => [ `tiles-${name}`, { file: `images/tiles/${name}.png`, w: 24, h: 24 } ])),
     ...Object.fromEntries(PLAYER_KEYS.map((name) => [ name, { file: `images/players/${name}.png`, w: 32, h: 40 } ])),
     ghosts: { file: 'images/players/ghosts.png', w: 32, h: 40 },
@@ -87,22 +90,22 @@ export const PARTICLE = {
     SPARK: 0, EMBER: 1, SMOKE: 2, DEBRIS_A: 3, DEBRIS_B: 4, STAR: 5, CONFETTI: 6, DUST: 7
 };
 
-/** Looping tracks, and short jingles which play once. */
+/** Looping tracks, and short jingles which play once. `npm run music` makes the MP3s from the WAVs beside them. */
 export const MUSIC = {
-    title: 'audio/music/title.wav',
-    garden: 'audio/music/garden.wav',
-    ice: 'audio/music/ice.wav',
-    factory: 'audio/music/factory.wav',
-    desert: 'audio/music/desert.wav',
-    candy: 'audio/music/candy.wav',
-    space: 'audio/music/space.wav',
-    hurry: 'audio/music/hurry.wav',
-    ceremony: 'audio/music/ceremony.wav'
+    title: 'audio/music/title.mp3',
+    garden: 'audio/music/garden.mp3',
+    ice: 'audio/music/ice.mp3',
+    factory: 'audio/music/factory.mp3',
+    desert: 'audio/music/desert.mp3',
+    candy: 'audio/music/candy.mp3',
+    space: 'audio/music/space.mp3',
+    hurry: 'audio/music/hurry.mp3',
+    ceremony: 'audio/music/ceremony.mp3'
 };
 
 export const JINGLES = {
-    victory: 'audio/music/victory.wav',
-    draw: 'audio/music/draw.wav'
+    victory: 'audio/music/victory.mp3',
+    draw: 'audio/music/draw.mp3'
 };
 
 const SFX_NAMES = [

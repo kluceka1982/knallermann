@@ -1,18 +1,13 @@
-/** Full screens of 640 x 360: main menu layers and match. The world of the Winterwolf Den. */
+/** Full screens of 640 x 360: the menu's sky and the match. The world of the Winterwolf Den. */
 import { dither, mix, Pixels, random } from './pixels.js';
-import { BOMBS } from './effects.js';
-import { fir, howlingWolf, paw, snowOn } from './motifs.js';
-import { INK } from './palette.js';
-import { THEMES } from './tiles.js';
+import { paw, snowOn } from './motifs.js';
+import { standingWolf } from './wolf.js';
 
 const W = 640;
 const H = 360;
 
-const FIR_FAR = { dark: 0x122c50, light: 0x1c4064, snow: 0x7cb4d8, trunk: 0x14203c };
-const FIR_NEAR = { dark: 0x123848, light: 0x1f5a5c, snow: 0xe4f4ff, trunk: 0x3c2430 };
-
 /** Blends through a list of [ position, colour ] stops, in dithered steps. */
-function gradient (stops, t, x, y, steps = 5)
+export function gradient (stops, t, x, y, steps = 5)
 {
     let i = 0;
 
@@ -27,29 +22,6 @@ function gradient (stops, t, x, y, steps = 5)
     const band = Math.floor(s);
 
     return mix(a, b, Math.min(1, (dither(x, y, s - band) ? band + 1 : band) / steps));
-}
-
-/** Repeats a drawing to the left and right, so the layer tiles. */
-function wrapped (p, x, draw)
-{
-    [ x - W, x, x + W ].forEach((at) => draw(p.view(at, 0)));
-}
-
-/** Breaks a rock face up into slabs: a lit edge above, a shaded side below. */
-function rocks (p, x, y, w, h, count, light, dark)
-{
-    const next = random(count * 7);
-
-    for (let i = 0; i < count; i++)
-    {
-        const cx = x + next() * w;
-        const cy = y + next() * h;
-        const a = 6 + next() * 12;
-        const b = 4 + next() * 7;
-
-        p.poly([ [ cx - a, cy ], [ cx - a * 0.3, cy - b ], [ cx + a * 0.7, cy - b * 0.7 ], [ cx + a, cy + b * 0.3 ], [ cx + a * 0.2, cy + b ] ], dark, true);
-        p.line(cx - a, cy, cx - a * 0.3, cy - b, 1.4, light, true).line(cx - a * 0.3, cy - b, cx + a * 0.7, cy - b * 0.7, 1.4, light, true);
-    }
 }
 
 /** How brightly the northern lights glow at a point, and how far up the curtain it is. */
@@ -80,8 +52,122 @@ function aurora (x, y)
     return [ glow, rise ];
 }
 
+/** A large moon with seas, craters and a dithered halo. */
+function moon (p)
+{
+    const [ cx, cy, r ] = [ 560, 88, 62 ];
+    const seas = [ [ 540, 66, 17, 12 ], [ 560, 56, 12, 8 ], [ 588, 74, 14, 17 ], [ 598, 100, 11, 13 ], [ 536, 100, 12, 9 ], [ 566, 118, 15, 8 ], [ 578, 52, 9, 6 ] ];
+    const next = random(12);
+    const craters = Array.from({ length: 26 }, () => [ cx + (next() - 0.5) * 104, cy + (next() - 0.5) * 104, 1.6 + next() * 3.4 ]);
+
+    p.each(cx - 100, 0, W, cy + 100, (x, y, ix, iy) =>
+    {
+        const d = Math.hypot(x - cx, y - cy);
+
+        if (d > r)
+        {
+            const halo = (1 - (d - r) / 38) * 0.6;
+
+            return halo > 0 && dither(ix, iy, halo) ? mix(p.get(ix, iy), 0xc4e4ff, d < r + 12 ? 0.42 : 0.28) : null;
+        }
+
+        let light = 0.84 - ((x - cx) * 0.3 + (y - cy) * 0.45) / r * 0.34 - (d / r) ** 5 * 0.24;
+
+        for (const [ sx, sy, rx, ry ] of seas)
+        {
+            const inside = 1 - Math.hypot((x - sx) / rx, (y - sy) / ry) + Math.sin(x * 0.7 + y * 0.3) * 0.08 + Math.sin(y * 0.9) * 0.06;
+
+            light -= Math.max(0, Math.min(0.24, inside * 0.7));
+        }
+
+        for (const [ sx, sy, sr ] of craters)
+        {
+            const c = Math.hypot(x - sx, y - sy) / sr;
+
+            light += c < 0.75 ? -0.1 : c < 1.2 ? ((x - sx) + (y - sy) < 0 ? -0.14 : 0.16) : 0;
+        }
+
+        return gradient([ [ 0, 0x7898c4 ], [ 0.4, 0xa4c4e4 ], [ 0.75, 0xdcf0fc ], [ 1, 0xffffff ] ], light, ix, iy, 4);
+    });
+}
+
+/** The rock on which the wolf stands, with ledges, cracks, snow and icicles. */
+function cliff (p)
+{
+    const rock = new Pixels(W, H);
+    const next = random(31);
+    const face = (y) => 516 + Math.max(0, y - 162) * 0.42 + Math.sin(y * 0.09) * 7 + Math.sin(y * 0.31) * 3 + (y < 172 ? (172 - y) * -0.6 : 0);
+    const top = (x) => 157 + Math.sin(x * 0.05) * 1.6 + Math.max(0, x - 612) * -0.45;
+    const slabs = Array.from({ length: 150 }, () => [ 505 + next() * 140, 158 + next() * 200, next() ]);
+
+    //  Every point belongs to the closest slab, which gives edges like split stone
+    rock.each(490, 130, W, H, (x, y, ix, iy) =>
+    {
+        if (y < top(x) || x < face(y))
+        {
+            return null;
+        }
+
+        let [ a, b, own ] = [ Infinity, Infinity, null ];
+
+        for (const slab of slabs)
+        {
+            const d = Math.hypot((x - slab[0]) * 0.8 + (y - slab[1]) * 0.3, (y - slab[1]) * 0.62);
+
+            if (d < a)
+            {
+                [ b, a, own ] = [ a, d, slab ];
+            }
+            else if (d < b)
+            {
+                b = d;
+            }
+        }
+
+        const gap = b - a;
+        const tilt = ((own[0] - x) * 0.6 + (own[1] - y)) / 22;
+        const rim = Math.max(0, 1 - (x - face(y)) / 16) * 0.3;
+        const light = 0.26 + own[2] * 0.2 + tilt * 0.3 + rim - (gap < 0.9 ? 0.34 : 0) - Math.max(0, y - 190) / 420;
+
+        return gradient([ [ 0, 0x070c22 ], [ 0.35, 0x122048 ], [ 0.7, 0x2a4474 ], [ 1, 0x6890bc ] ], light, ix, iy, 3);
+    });
+
+    //  Snow on top and on the ledges, icicles below the overhang
+    for (let i = 0; i < 15; i++)
+    {
+        const x = 510 + next() * 130;
+        const y = 186 + next() * 130;
+
+        for (let dx = -8; dx < 9; dx++)
+        {
+            const n = Math.round(2.6 * (1 - (dx / 9) ** 2) + next() * 0.8);
+
+            for (let k = 0; k < n; k++)
+            {
+                const at = [ Math.round(x + dx), Math.round(y + dx * 0.25 + k) ];
+
+                if (rock.get(...at) !== -1)
+                {
+                    rock.put(...at, k ? 0x4a74a8 : 0x9cc8ea);
+                }
+            }
+        }
+    }
+
+    snowOn(rock, (x) => 5 + Math.round(Math.sin(x * 0.37) * 1.6 + Math.sin(x * 0.11) * 1.6), [ 0xecf8ff, 0x7cb0dc ]);
+
+    for (let x = 512; x < 640; x += 4 + Math.floor(next() * 5))
+    {
+        const y = top(x) + 4;
+
+        rock.poly([ [ x - 1.4, y ], [ x + 1.4, y ], [ x, y + 3 + next() * 8 ] ], x % 2 ? 0xbce4fa : 0x7cb0dc);
+    }
+
+    p.stamp(rock, 0, 0);
+}
+
 /** Night sky with northern lights, and a wolf howling on a cliff before the moon. */
-export const title = () =>
+export const titleWith = (wolf) =>
 {
     const p = new Pixels(W, H);
     const next = random(4);
@@ -112,24 +198,9 @@ export const title = () =>
         return level ? mix(p.get(ix, iy), rise < 0.3 ? 0x2fd8a8 : rise < 0.62 ? 0x2c94b8 : 0x7a50d0, Math.min(0.66, level * (0.125 + rise * 0.12))) : null;
     });
 
-    //  Moon with a dithered halo
-    p.each(450, 0, W, 170, (x, y, ix, iy) =>
-    {
-        const d = Math.hypot(x - 552, y - 78);
-
-        return d < 62 && dither(ix, iy, (1 - (d - 38) / 24) * 0.45) ? mix(p.get(ix, iy), 0xc4e4ff, 0.4) : null;
-    });
-    p.ball(552, 78, 39, 39, [ 0xa8c8e8, 0xd0e6f8, 0xeef8ff, 0xffffff ]);
-    p.oval(536, 62, 7, 5, 0xc4dcf0, true).oval(566, 58, 5, 4, 0xc4dcf0, true).oval(572, 86, 8, 6, 0xb4d0ea, true).oval(530, 90, 4, 3, 0xc4dcf0, true);
-
-    //  The cliff reaches in from the right
-    const cliff = new Pixels(W, H);
-
-    cliff.poly([ [ 640, 132 ], [ 606, 128 ], [ 590, 120 ], [ 556, 118 ], [ 526, 122 ], [ 532, 134 ], [ 548, 146 ], [ 552, 176 ], [ 572, 200 ], [ 578, 250 ], [ 600, 300 ], [ 640, 330 ] ], 0x0c1838);
-    rocks(cliff, 520, 118, 120, 210, 26, 0x18305c, 0x132850);
-    snowOn(cliff, (x) => 4 + Math.round(Math.sin(x * 0.4) * 1.4), [ 0xecf8ff, 0x7cb0dc ]);
-    p.stamp(cliff, 0, 0);
-    howlingWolf(p, 550, 118, 1.05);
+    moon(p);
+    cliff(p);
+    wolf(p, 568, 158);
 
     //  Snowfields keep the bottom calm and dark
     p.each(0, 240, W, H, (x, y, ix, iy) =>
@@ -148,190 +219,7 @@ export const title = () =>
     return p;
 };
 
-/** Mountains, fir woods and a village of cabins in the distance. */
-export const menuFar = () =>
-{
-    const p = new Pixels(W, H);
-    const next = random(21);
-
-    //  Mountains: lit from the left, snow on their heads
-    const peak = (x, h, w, colors) => wrapped(p, x, (q) => q.each(-w, 330 - h, w, H, (px, py) =>
-    {
-        const down = py - (330 - h);
-        const ridge = Math.sin(down * 0.22) * 4;
-        const half = down / h * w * (0.92 + Math.sin(down * 0.5) * 0.03);
-
-        if (Math.abs(px) > half)
-        {
-            return null;
-        }
-
-        const lit = px < ridge;
-        const snowline = h * 0.36 + Math.abs(((px + 200) % 14) - 7) * 1.6;
-
-        return down < snowline ? (lit ? colors.snow : colors.snowShade) : lit ? colors.lit : colors.shade;
-    }));
-
-    const back = { snow: 0xb4d8f0, snowShade: 0x6c9cc8, lit: 0x2c5080, shade: 0x203c68 };
-    const front = { snow: 0xd8eefc, snowShade: 0x84b4dc, lit: 0x24426c, shade: 0x182e54 };
-
-    [ [ 60, 118, 88 ], [ 205, 96, 84 ], [ 330, 126, 100 ], [ 470, 104, 86 ], [ 585, 92, 80 ] ].forEach(([ x, h, w ]) => peak(x, h, w, back));
-    [ [ 130, 78, 74 ], [ 268, 70, 66 ], [ 405, 84, 78 ], [ 530, 72, 66 ], [ 20, 66, 70 ] ].forEach(([ x, h, w ]) => peak(x, h, w, front));
-
-    //  Snowy ground, then trees in two rows
-    p.each(0, 296, W, H, (x, y, ix, iy) =>
-    {
-        const top = 306 + Math.sin(x / W * Math.PI * 6) * 5 + Math.sin(x / W * Math.PI * 14) * 2;
-
-        return y < top ? null : y < top + 2 ? 0x9ccced : gradient([ [ 0, 0x4478ac ], [ 1, 0x1c3a68 ] ], (y - top) / 46, ix, iy);
-    });
-
-    for (let i = 0; i < 34; i++)
-    {
-        const x = Math.floor(i * W / 34 + next() * 9);
-        const h = 24 + next() * 26;
-
-        if (i % 7 !== 3)
-        {
-            wrapped(p, x, (q) => fir(q, 0, 312 + (i % 3) * 5, h, FIR_FAR));
-        }
-    }
-
-    //  Cabins with warm windows
-    [ [ 78, 0 ], [ 212, 1 ], [ 346, 0 ], [ 478, 1 ], [ 600, 0 ] ].forEach(([ x, kind ]) => wrapped(p, x, (q) =>
-    {
-        const w = kind ? 34 : 27;
-
-        q.rect(w - 9, 291, 4, 12, 0x3c2838).rect(w - 10, 290, 6, 2, 0xecf8ff);
-        q.ball(w - 5, 284, 3, 2.4, [ 0x5a84b4, 0x8cb4d8 ]).ball(w - 1, 278, 4, 3, [ 0x5a84b4, 0x8cb4d8 ]).ball(w + 5, 271, 5, 3.4, [ 0x4c74a4, 0x74a0c8 ]);
-        q.rect(0, 308, w, 16, 0x4a2c30).rect(0, 311, w, 1, 0x38202c).rect(0, 315, w, 1, 0x38202c).rect(0, 319, w, 1, 0x38202c);
-        q.poly([ [ -4, 309 ], [ w / 2, 293 ], [ w + 4, 309 ] ], 0xecf8ff).poly([ [ w / 2, 293 ], [ w + 4, 309 ], [ w / 2 + 3, 309 ] ], 0x9ccced);
-        q.rect(4, 312, 6, 6, 0xffb83a).rect(5, 313, 2, 2, 0xfff0a8).rect(7, 312, 1, 6, 0x7a4420);
-        q.rect(w - 11, 312, 6, 12, 0x74432a).rect(w - 7, 317, 1, 1, 0xffd03a);
-
-        if (kind)
-        {
-            q.rect(14, 312, 6, 6, 0xffb83a).rect(15, 313, 2, 2, 0xfff0a8).rect(17, 312, 1, 6, 0x7a4420);
-        }
-    }));
-
-    return p;
-};
-
-/** The front: the entrance of the den, firs, snowed-in crates and waiting bombs. Lowest 110 px. */
-export const menuNear = () =>
-{
-    const p = new Pixels(W, H);
-    const next = random(8);
-
-    const tile = (paint, x, y, shade = 0) =>
-    {
-        const t = new Pixels(24, 24);
-
-        paint(t);
-        t.recolor((c) => mix(c, 0x0c1838, shade));
-        [ x - W, x, x + W ].forEach((at) => p.stamp(t, at, y));
-    };
-
-    //  Firs behind everything
-    [ [ 14, 70 ], [ 40, 54 ], [ 150, 62 ], [ 172, 80 ], [ 196, 58 ], [ 398, 56 ], [ 420, 78 ], [ 446, 62 ], [ 560, 82 ], [ 586, 60 ], [ 612, 74 ] ]
-        .forEach(([ x, h ]) => wrapped(p, x, (q) => fir(q, 0, 342, h, FIR_NEAR)));
-
-    //  Snowdrifts
-    for (let i = 0; i < 24; i++)
-    {
-        const x = (i % 12) * (W / 12) + (i < 12 ? 0 : W / 24);
-
-        wrapped(p, x, (q) => q.ball(0, 346, 34, 9 + next() * 7, [ 0x4c84b8, 0x7cb0dc, 0xb4dcf4, 0xecf8ff ]));
-    }
-
-    //  The den: a mound of rock and snow with firelight inside
-    wrapped(p, 300, (q) =>
-    {
-        const mound = new Pixels(W, H);
-        const m = mound.view(q.ox, 0);
-
-        m.ball(0, 340, 66, 62, [ 0x1c2c50, 0x2a4068, 0x3c5880, 0x54749c ]);
-        rocks(m, -64, 280, 128, 60, 18, 0x6484ac, 0x243658);
-        snowOn(mound, (x) => 9 + Math.round(Math.sin(x * 0.32) * 2.4 + Math.sin(x * 0.13) * 2), [ 0xecf8ff, 0x7cb0dc ]);
-        p.stamp(mound, 0, 0);
-
-        //  Doorway and glow
-        q.each(-26, 296, 26, 342, (x, y, ix, iy) =>
-        {
-            const d = Math.hypot(x / 24, (y - 342) / 40);
-
-            return d > 1 ? null : d > 0.9 ? 0x140c1c : gradient([ [ 0, 0xffe07a ], [ 0.4, 0xff9a2a ], [ 0.75, 0xa83c1c ], [ 1, 0x38141c ] ], Math.hypot(x / 24, (y - 338) / 40), ix, iy);
-        });
-
-        //  Somebody is at home
-        howlingWolf(q, 0, 340, 0.34, 0x1c0c18);
-
-        //  Sign with a paw, and two lanterns
-        q.part(INK, (s) => s.rect(-10, 284, 20, 11, 0x74432a).rect(-10, 284, 20, 1, 0xa56a3a));
-        paw(q, -4, 286, 0xffd03a);
-
-        for (const x of [ -36, 31 ])
-        {
-            q.part(INK, (s) => s.rect(x, 312, 5, 7, 0xffb83a).rect(x + 1, 313, 3, 5, 0xfff0a8).rect(x, 311, 5, 1, 0x74432a));
-        }
-    });
-
-    //  A campfire with logs to sit on
-    wrapped(p, 156, (q) =>
-    {
-        q.part(INK, (s) => s.rect(-24, 334, 13, 5, 0x74432a).rect(-24, 334, 13, 1, 0xecf8ff).rect(13, 334, 13, 5, 0x74432a).rect(13, 334, 13, 1, 0xecf8ff));
-        q.part(INK, (s) => s.line(-7, 339, 6, 335, 3, 0x5c3424).line(-6, 335, 7, 339, 3, 0x74432a));
-
-        for (const [ h, w, color ] of [ [ 21, 7, 0xd8431c ], [ 16, 5.4, 0xff8a2a ], [ 11, 3.8, 0xffd03a ], [ 6, 2, 0xfff6c8 ] ])
-        {
-            q.each(-8, 336 - h, 8, 337, (x, y) =>
-            {
-                const up = (337 - y) / h;
-
-                return Math.abs(x + Math.sin(y * 0.5) * 1.6 * up) < w * (1 - up ** 1.6) ? color : null;
-            });
-        }
-    });
-
-    //  A snow wolf, built by the pups
-    wrapped(p, 494, (q) =>
-    {
-        const cold = [ 0x7cb0dc, 0xb8dcf4, 0xecf8ff, 0xffffff ];
-
-        q.part(0x2a4a80, (s) => s.ball(0, 331, 11, 10, cold));
-        q.part(0x2a4a80, (s) => s.poly([ [ -8, 312 ], [ -7, 300 ], [ -1, 308 ] ], 0xecf8ff).poly([ [ 1, 308 ], [ 7, 300 ], [ 8, 312 ] ], 0xb8dcf4).ball(0, 314, 8, 7.4, cold));
-        q.rect(-4, 312, 2, 2, INK).rect(2, 312, 2, 2, INK).rect(-1, 315, 3, 2, 0xff8a2a).rect(-3, 318, 1, 1, INK).rect(-2, 319, 4, 1, INK).rect(2, 318, 1, 1, INK);
-        q.part(INK, (s) => s.rect(-8, 321, 16, 3, 0xd8431c).rect(4, 323, 3, 7, 0xa8243c));
-        q.rect(-0.5, 327, 2, 2, INK).rect(-0.5, 332, 2, 2, INK).line(-11, 328, -18, 320, 1.4, 0x5c3424).line(11, 328, 18, 322, 1.4, 0x5c3424);
-    });
-
-    [ [ 66, 2, 's' ], [ 91, 1, 's' ], [ 222, 1, 'p' ], [ 372, 1, 'p' ], [ 526, 2, 's' ], [ 551, 1, 'p' ] ].forEach(([ x, n, kind ]) =>
-    {
-        for (let i = 0; i < n; i++)
-        {
-            tile(kind === 's' ? THEMES.garden.soft : THEMES.garden.pillar, x, 317 - i * 24, 0.16);
-        }
-    });
-
-    //  Snow on the ground, with tracks of the pack
-    p.each(0, 336, W, H, (x, y, ix, iy) =>
-    {
-        const top = 339 + Math.sin(x / W * Math.PI * 16) * 1.2;
-
-        return y < top ? null : y < top + 3 ? 0xffffff : gradient([ [ 0, 0xd4ecfc ], [ 0.5, 0x8cbce4 ], [ 1, 0x4c84b8 ] ], (y - top) / 22, ix, iy);
-    });
-
-    for (let i = 0; i < 20; i++)
-    {
-        paw(p, i * 32 + 6, 347 + (i % 2) * 5, 0x74a8d4);
-    }
-
-    //  Bombs wait in the snow, one of each kind
-    [ [ 122, 0 ], [ 246, 1 ], [ 346, 2 ], [ 452, 3 ] ].forEach(([ x, id ]) => tile((t) => BOMBS[id](t, 1), x, 319, 0));
-
-    return p;
-};
+export const title = () => titleWith(standingWolf);
 
 /** Behind the arena. Quiet, with a snowed-in frame around the playing field at 116, 40. */
 export const match = () =>
