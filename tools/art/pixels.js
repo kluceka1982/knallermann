@@ -207,13 +207,13 @@ export class Pixels
         }, clip);
     }
 
-    /** A filled polygon, points as [ x, y ]. */
+    /** A filled polygon, points as [ x, y ]. color may be a function of the point, as in each(). */
     poly (points, color, clip = false)
     {
         const xs = points.map((p) => p[0]);
         const ys = points.map((p) => p[1]);
 
-        return this.each(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), (x, y) =>
+        return this.each(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), (x, y, ix, iy) =>
         {
             let inside = false;
 
@@ -228,7 +228,7 @@ export class Pixels
                 }
             }
 
-            return inside ? color : null;
+            return !inside ? null : typeof color === 'function' ? color(x, y, ix, iy) : color;
         }, clip);
     }
 
@@ -361,6 +361,25 @@ export function distanceToSegment (x, y, x0, y0, x1, y1)
     const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
 
     return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
+}
+
+/**
+ * A closed curve through all points, for poly(). A point with a third value, [ x, y, 1 ], is a
+ * sharp corner, such as the tip of an ear.
+ */
+export function curve (points, steps = 6)
+{
+    const n = points.length;
+    const at = (i) => points[(i + n) % n];
+    const slope = (i, k) => (at(i)[2] ? 0 : (at(i + 1)[k] - at(i - 1)[k]) / 2);
+
+    return points.flatMap((p, i) => Array.from({ length: steps }, (_, j) =>
+    {
+        const t = j / steps;
+        const [ a, b, c, d ] = [ 2 * t ** 3 - 3 * t ** 2 + 1, t ** 3 - 2 * t ** 2 + t, 3 * t ** 2 - 2 * t ** 3, t ** 3 - t ** 2 ];
+
+        return [ 0, 1 ].map((k) => a * p[k] + b * slope(i, k) + c * at(i + 1)[k] + d * slope(i + 1, k));
+    }));
 }
 
 /** Lays frames of w x h units out as a sheet. draw(pixels, column, row) paints one frame, clipped to its cell. */

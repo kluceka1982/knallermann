@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- The four characters are redrawn: ears grow out of the head and fit every direction, and from the side they have a real profile with a snout
+- They have arms now, fuller tails, and new ghosts and portraits
+
 ## 0.7.0
 
 - Finer pixel art everywhere: more than twice as many pixels in the same space

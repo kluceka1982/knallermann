@@ -6,6 +6,16 @@
  */
 export const CHANGELOG = [
     {
+        version: '0.7.1',
+        date: '2026-12-30',
+        title: 'EARS ON STRAIGHT',
+        lines: [
+            'THE PACK SAW A BARBER. THE EARS NOW GROW OUT OF THE HEAD.',
+            'SEEN FROM THE SIDE, EVERYBODY HAS A SNOUT. MOSTLY WITH TEETH.',
+            'ARMS WERE DELIVERED. THEY HAD BEEN MISSING FOR SEVEN VERSIONS.'
+        ]
+    },
+    {
         version: '0.7.0',
         date: '2026-12-30',
         title: 'FINER FUR',
